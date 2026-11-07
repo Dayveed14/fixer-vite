@@ -25,6 +25,7 @@ Disallow: /user/
 Disallow: /userappointment/
 Disallow: /userjob/
 Disallow: /usershipments
+Disallow: /call/
 Disallow: /techniciandashboard
 Disallow: /technician/
 Disallow: /admindashboard

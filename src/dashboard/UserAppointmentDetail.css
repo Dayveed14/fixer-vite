@@ -162,3 +162,17 @@
         gap: 2px;
     }
 }
+
+/* Video call: join button with a hint underneath. */
+.video-join {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+.video-join small {
+  color: #6b7280;
+  font-size: 12px;
+}

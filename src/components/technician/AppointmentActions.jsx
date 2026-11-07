@@ -1,9 +1,7 @@
 import { useState } from "react";
-import {
-  createMeetingLink,
-  setAppointmentStatus,
-  startRemoteSession,
-} from "../../api/technician.api";
+import { Link } from "react-router-dom";
+import { setAppointmentStatus, startRemoteSession } from "../../api/technician.api";
+import { callPath } from "../../api/video.api";
 import { whatsappNumber } from "./jobs";
 
 const MESHCENTRAL_WEB_URL = import.meta.env.VITE_MESHCENTRAL_WEB_URL || "";
@@ -12,14 +10,13 @@ const MESHCENTRAL_WEB_URL = import.meta.env.VITE_MESHCENTRAL_WEB_URL || "";
  * The right "start" for each kind of call:
  *  - remote support → MeshCentral invite (emailed to the customer)
  *  - voice          → the technician calls the customer (phone / WhatsApp)
- *  - video          → open the booking's meeting link and wait for the customer
+ *  - video          → join the in-app video call (the customer is notified)
  * Plus "Mark completed" / "Mark missed" — no amount needed.
  */
 export default function AppointmentActions({ booking, onChanged }) {
   const [panel, setPanel] = useState(null); // "call" | "remote" | null
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [meetingUrl, setMeetingUrl] = useState(booking.meeting_url || null);
 
   if (booking.status !== "confirmed") return <span className="cell-sub">—</span>;
 
@@ -39,16 +36,6 @@ export default function AppointmentActions({ booking, onChanged }) {
     run(async () => {
       await startRemoteSession(booking.id);
       setPanel("remote");
-    });
-
-  const joinVideo = () =>
-    run(async () => {
-      let url = meetingUrl;
-      if (!url) {
-        url = (await createMeetingLink(booking.id)).meeting_url;
-        setMeetingUrl(url);
-      }
-      window.open(url, "_blank", "noopener,noreferrer");
     });
 
   const finish = (status) =>
@@ -75,9 +62,9 @@ export default function AppointmentActions({ booking, onChanged }) {
           </button>
         )}
         {booking.support_type === "video" && (
-          <button className="tech-action-btn primary" disabled={busy} onClick={joinVideo}>
-            {meetingUrl ? "Join video call" : "Create & join video call"}
-          </button>
+          <Link className="tech-action-btn primary" to={callPath(booking.id)}>
+            Join video call
+          </Link>
         )}
         <button className="tech-action-btn" disabled={busy} onClick={() => finish("completed")}>
           Mark completed
@@ -116,10 +103,6 @@ export default function AppointmentActions({ booking, onChanged }) {
             </a>
           )}
         </div>
-      )}
-
-      {meetingUrl && booking.support_type === "video" && (
-        <span className="cell-sub tj-link">{meetingUrl}</span>
       )}
 
       {error && <p className="manage-error">{error}</p>}

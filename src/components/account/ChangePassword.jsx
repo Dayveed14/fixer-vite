@@ -6,6 +6,13 @@ const MIN = 8;
 const MAX = 72;
 const byteLength = (s) => new TextEncoder().encode(s).length;
 
+/** The new-password rules the server applies (also used by the reset page). */
+export function newPasswordProblem({ next, confirm }) {
+  if (next.length < MIN || byteLength(next) > MAX) return `Your new password must be ${MIN} to ${MAX} characters.`;
+  if (next !== confirm) return "The new passwords don't match.";
+  return null;
+}
+
 /** Same rules the server applies, so most mistakes are caught before sending. */
 export function passwordFormProblem({ current, next, confirm }) {
   if (!current) return "Enter your current password.";

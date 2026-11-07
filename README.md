@@ -45,6 +45,8 @@ src/
   components/     Public pages (Home, Blog, Help…) and shared pieces
     components/   Home page sections — Hero.jsx is the "workbench" banner + FixBot modal
     account/      Settings page + change password, shared by all three dashboards
+    auth/         Forgot password and reset password pages
+    call/         In-app video call (LiveKit), loaded only when a call opens
     fixbot/       FixBot mascot (pure SVG/CSS)
     decor/        Circuit/blueprint artwork
   dashboard/      Customer, technician and admin dashboards and their pages
@@ -69,11 +71,28 @@ password in Settings signs the account out everywhere else.
 | Role | Home | Highlights |
 | --- | --- | --- |
 | Customer | `/dashboard` | Appointments, pickups & repair approvals (pay quote), devices, FixBot |
-| Technician | `/techniciandashboard` | Assigned jobs, appointments (call / Meet / remote), repairs to report |
+| Technician | `/techniciandashboard` | Assigned jobs, appointments (call / video / remote), repairs to report |
 | Admin | `/admindashboard` | Tickets, bookings, shipments & quotes, payments & alerts, pricing engine, content |
 
 Every stat card, table row and quick action links to the page behind it
 (covered by `src/dashboard/dashboards.test.jsx`).
+
+## Video calls
+
+Video appointments happen inside the site at `/call/<booking id>` (customer,
+technician or admin). The page asks the backend for a LiveKit pass, shows a
+camera/microphone check, then the call (video tiles, mute, camera, screen
+share, chat, leave). Before the call opens it says when it will; signed-out
+visitors sign in and come straight back. Nothing to configure here: the
+backend holds the LiveKit settings. The LiveKit code (~190 kB gzipped) is
+split out and only downloaded when someone opens a call.
+
+## Forgot password
+
+"Forgot Password?" on the sign-in page → `/forgot-password` (enter email) →
+the emailed link opens `/reset-password?token=…`. The page removes the token
+from the address bar immediately, checks it, and lets the person choose a new
+password (8–72 characters); every device is then signed out.
 
 ## SEO
 

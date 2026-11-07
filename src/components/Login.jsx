@@ -1,7 +1,8 @@
 import "./css/Login.css";
 import { useState } from "react";
 import { login } from "../api/auth.api";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import "./auth/PasswordReset.css";
 import logo from "./img/logo.png";
 
 import {
@@ -14,6 +15,11 @@ import {
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Sent here from a page that needs signing in (e.g. a video call link).
+  const returnTo = typeof location.state?.from === "string" && location.state.from.startsWith("/call/")
+    ? location.state.from
+    : null;
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loginData, setLoginData] = useState({
@@ -38,7 +44,9 @@ const Login = () => {
 
       localStorage.setItem("user", JSON.stringify(user));
 
-      if (user.role === "admin") {
+      if (returnTo) {
+        navigate(returnTo, { replace: true });
+      } else if (user.role === "admin") {
         navigate("../admindashboard");
       } else if (user.role === "technician") {
         navigate("../techniciandashboard");
@@ -97,6 +105,7 @@ const Login = () => {
         <div className="login-container">
           <h2>Welcome Back 👋</h2>
           <p>Login to continue to your dashboard.</p>
+          {returnTo && <div className="login-notice" role="status">Sign in to join your video call.</div>}
 
           <form className="login-form" onSubmit={handleLogin}>
             <div className="input-group">

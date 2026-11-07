@@ -1,0 +1,153 @@
+/* In-app video call page. LiveKit's own styles (data-lk-theme="default")
+   handle the call UI; this is the frame around it, in Fixer's colours. */
+.fixer-call {
+  --fixer-call-navy: #0b2545;
+  --fixer-call-blue: #0b63ce;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #111418;
+  color: #fff;
+  font-family: "Poppins", system-ui, sans-serif;
+  z-index: 50;
+}
+
+.fixer-call__bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--fixer-call-navy);
+  min-height: 52px;
+}
+
+.fixer-call__bar h1 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fixer-call__back {
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.95rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.fixer-call__back:hover,
+.fixer-call__back:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.fixer-call__me {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.fixer-call__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+
+.fixer-call__room {
+  width: 100%;
+  height: 100%;
+}
+
+.fixer-call__lobby {
+  width: min(560px, 100%);
+  padding: 16px;
+}
+
+/* The name comes from the Fixer account, so the name box is hidden
+   (the Join button shares its container, so only the input goes). */
+.fixer-call .lk-username-container input {
+  display: none;
+}
+
+.fixer-call .lk-join-button {
+  background: var(--fixer-call-blue);
+}
+
+.fixer-call__note {
+  text-align: center;
+  opacity: 0.85;
+  margin: 0 0 12px;
+}
+
+.fixer-call__warn {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 196, 0, 0.12);
+  color: #ffd76a;
+  font-size: 0.9rem;
+}
+
+.fixer-call__card {
+  width: min(460px, calc(100% - 32px));
+  background: #1b2027;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.fixer-call__card h2 {
+  font-size: 1.25rem;
+  margin: 0 0 8px;
+}
+
+.fixer-call__card p {
+  opacity: 0.85;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.fixer-call__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.fixer-call__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fixer-call__btn.primary {
+  background: var(--fixer-call-blue);
+  border-color: var(--fixer-call-blue);
+}
+
+.fixer-call__btn:focus-visible,
+.fixer-call__back:focus-visible {
+  outline: 2px solid #ffd54f;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .fixer-call__me {
+    display: none;
+  }
+}

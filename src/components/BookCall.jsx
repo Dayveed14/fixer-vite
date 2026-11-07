@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { usePaystackPayment } from "react-paystack";
 import "./css/BookCall.css";
 import { getStoredUser } from "../api/client";
 import { initializePayment as initializeServerPayment } from "../api/payments.api";
 import { createBooking, getSupportTypes } from "../api/bookings.api";
+import { callPath } from "../api/video.api";
 import {
   availableSlots,
   formatSlot,
@@ -54,7 +56,7 @@ const DEFAULT_SUPPORT_TYPES = [
   {
     id: "video",
     title: "Video Call",
-    desc: "Face-to-face assistance via Google Meet.",
+    desc: "Face-to-face video call, right here in Fixer.",
     amount: 7000,
   },
   {
@@ -112,7 +114,7 @@ export default function BookCall() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [bookingReference, setBookingReference] = useState(null);
-  const [meetingUrl, setMeetingUrl] = useState(null);
+  const [bookingId, setBookingId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -215,7 +217,7 @@ export default function BookCall() {
       });
 
       setBookingReference(result.booking_reference);
-      setMeetingUrl(result.meeting_url || null);
+      setBookingId(result.id ?? null);
       setSubmitted(true);
     } catch (err) {
       // The payment is safe on the server: retrying with the same
@@ -291,7 +293,7 @@ export default function BookCall() {
   const resetForm = () => {
     setSubmitted(false);
     setBookingReference(null);
-    setMeetingUrl(null);
+    setBookingId(null);
     setStep(1);
     setSelectedDate(null);
     setSelectedTime(null);
@@ -360,19 +362,16 @@ export default function BookCall() {
           )}
           {supportType === "video" && (
             <>
-              <h4>🎥 Your video call link</h4>
-              {meetingUrl ? (
+              <h4>🎥 Your video call</h4>
+              <p>
+                The call happens right here in Fixer — no app to install. At
+                your appointment time, open it from your appointment page
+                (it opens 15 minutes early). Allow your camera and microphone
+                when asked. We've emailed you the link too.
+              </p>
+              {bookingId && (
                 <p>
-                  Join here at your appointment time:{" "}
-                  <a href={meetingUrl} target="_blank" rel="noreferrer">
-                    {meetingUrl.replace(/^https?:\/\//, "")}
-                  </a>
-                  . We've emailed it to you too, and it's on your appointment page.
-                </p>
-              ) : (
-                <p>
-                  Your video link will appear on your appointment page before
-                  the session.
+                  <Link to={callPath(bookingId)}>Go to your video call</Link>
                 </p>
               )}
             </>

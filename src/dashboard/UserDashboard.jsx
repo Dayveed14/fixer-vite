@@ -393,8 +393,8 @@ const [activities, setActivities] = useState([]);
                 </h3>
                 <p>{formatDate(nextAppointment.booking_date)}</p>
                 <span>{formatTime(nextAppointment.booking_time)}</span>
-                {nextAppointment.meeting_url && (
-                  <small className="appointment-meeting">Video call link ready</small>
+                {nextAppointment.support_type === "video" && (
+                  <small className="appointment-meeting">Video call in the app — open to join</small>
                 )}
               </Link>
             ) : (

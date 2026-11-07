@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./components/css/App.css";
 import AdminRoutes from "./components/AdminRoutes";
@@ -58,6 +59,13 @@ import UserAppointments from "./dashboard/UserAppointments"
 import UserAppointmentDetail from "./dashboard/UserAppointmentDetail"
 import UserJobDetail from "./dashboard/UserJobDetail"
 import UserShipments from "./dashboard/UserShipments"
+import SignedInRoutes from "./components/SignedInRoutes"
+import ForgotPassword from "./components/auth/ForgotPassword"
+import ResetPassword from "./components/auth/ResetPassword"
+
+// The video call (LiveKit) is only downloaded when someone opens a call.
+const VideoCall = lazy(() => import("./components/call/VideoCall"));
+const callFallback = <div className="fixer-call-loading">Opening your call…</div>;
 function App() {
   return (
     <>
@@ -67,6 +75,8 @@ function App() {
         <Route path="/shipment" element={<Shipment />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/userarticle/:slug" element={<UserArticle />} />
         <Route path="/uservideo/:slug" element={<UserVideo />} />
         <Route path="/about"    element={<AboutFixer />} />
@@ -79,6 +89,18 @@ function App() {
         <Route path="/cookies"  element={<Cookies />} />
 
         {/* User Layout */}
+        {/* In-app video call: customer, technician or admin */}
+        <Route element={<SignedInRoutes />}>
+          <Route
+            path="/call/:bookingId"
+            element={
+              <Suspense fallback={callFallback}>
+                <VideoCall />
+              </Suspense>
+            }
+          />
+        </Route>
+
         <Route element={<UserPrivateRoutes />}>
         <Route element={<UserLayout />}>
           <Route path="/dashboard" element={<UserDashboard />} />

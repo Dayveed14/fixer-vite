@@ -114,6 +114,8 @@ describe("BookCall time rules", () => {
       }),
     );
     expect(await screen.findByText("#BK1055")).toBeInTheDocument();
+    // The call is in the app, not an outside meeting link.
+    expect(screen.getByRole("link", { name: /go to your video call/i })).toHaveAttribute("href", "/call/55");
   });
 
   it("offers a safe retry if confirmation fails after payment", async () => {

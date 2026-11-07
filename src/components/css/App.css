@@ -25,3 +25,14 @@ h1,h2,h3,h4,h5 { font-family: 'Sora', sans-serif; }
 button { cursor: pointer; font-family: inherit; border: none; outline: none; }
 a { text-decoration: none; color: inherit; }
 .app { min-height: 100vh; }
+
+/* Shown while the video call page downloads. */
+.fixer-call-loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #111418;
+  color: #fff;
+  font-family: "Poppins", system-ui, sans-serif;
+}

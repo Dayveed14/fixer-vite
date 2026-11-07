@@ -21,3 +21,15 @@ export const changePassword = ({ currentPassword, newPassword }) =>
       new_password: newPassword,
     })
     .then((r) => r.data);
+
+/** Emails a reset link. Always answers the same way, account or not. */
+export const forgotPassword = (email) =>
+  api.post("/api/users/forgot-password", { email }).then((r) => r.data);
+
+/** Is a reset link still usable? → { valid, email (partly hidden) } */
+export const verifyResetToken = (token) =>
+  api.post("/api/users/reset-password/verify", { token }).then((r) => r.data);
+
+/** Sets a new password with a reset link. Signs the account out everywhere. */
+export const resetPassword = ({ token, password }) =>
+  api.post("/api/users/reset-password", { token, password }).then((r) => r.data);

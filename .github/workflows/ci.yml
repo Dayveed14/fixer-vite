@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Tests & production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit, component and SEO tests
+        run: npm test -- --reporter=default
+      - name: Production build (also regenerates the sitemap)
+        run: npm run build
+      - name: Build output sanity check
+        run: |
+          test -f dist/index.html
+          test -f dist/sitemap.xml
+          test -f dist/robots.txt
+          grep -q "<urlset" dist/sitemap.xml
+          ! grep -E "/user(article|video)/[0-9]+</loc>" dist/sitemap.xml

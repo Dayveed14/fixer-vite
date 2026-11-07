@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import AppointmentActions from "./AppointmentActions";
 import RepairActions from "./RepairActions";
@@ -7,13 +8,13 @@ import TicketActions from "./TicketActions";
 
 vi.mock("../../api/technician.api", () => ({
   startRemoteSession: vi.fn(),
-  createMeetingLink: vi.fn(),
   setAppointmentStatus: vi.fn(),
   reportRepair: vi.fn(),
   setTicketStatus: vi.fn(),
 }));
 import * as techApi from "../../api/technician.api";
 
+const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 const booking = (o) => ({ id: 20, status: "confirmed", customer_phone: "08031234567", ...o });
 
 beforeEach(() => {
@@ -41,20 +42,11 @@ describe("starting an appointment", () => {
     expect(techApi.startRemoteSession).not.toHaveBeenCalled();
   });
 
-  it("video opens the booking's meeting link", async () => {
-    const user = userEvent.setup();
-    render(<AppointmentActions booking={booking({ support_type: "video", meeting_url: "https://meet.google.com/abc-defg-hij" })} />);
-    await user.click(screen.getByRole("button", { name: /join video call/i }));
-    expect(window.open).toHaveBeenCalledWith("https://meet.google.com/abc-defg-hij", "_blank", "noopener,noreferrer");
-    expect(techApi.startRemoteSession).not.toHaveBeenCalled();
-  });
-
-  it("video without a link creates one first", async () => {
-    techApi.createMeetingLink.mockResolvedValueOnce({ meeting_url: "https://meet.jit.si/Fixer-BK1-abc" });
-    const user = userEvent.setup();
-    render(<AppointmentActions booking={booking({ support_type: "video" })} />);
-    await user.click(screen.getByRole("button", { name: /create & join/i }));
-    expect(window.open).toHaveBeenCalledWith("https://meet.jit.si/Fixer-BK1-abc", "_blank", "noopener,noreferrer");
+  it("video opens the in-app call — no outside meeting link", () => {
+    render(<AppointmentActions booking={booking({ support_type: "video", meeting_url: "https://meet.jit.si/old" })} />);
+    expect(screen.getByRole("link", { name: /join video call/i })).toHaveAttribute("href", "/call/20");
+    expect(screen.queryByText(/meet\.jit\.si/)).not.toBeInTheDocument();
+    expect(window.open).not.toHaveBeenCalled();
   });
 
   it("marks completed without asking for an amount", async () => {

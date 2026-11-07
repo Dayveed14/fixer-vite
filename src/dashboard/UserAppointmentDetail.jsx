@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { callPath } from "../api/video.api";
 import api from "../api/client";
 import "./TechnicianShared.css";
 import "./UserAppointmentDetail.css";
@@ -144,13 +145,16 @@ const UserAppointmentDetail = () => {
 
           {booking.support_type === "video" && (
             <div className="detail-row">
-              <span>Video link</span>
-              {booking.meeting_url ? (
-                <a href={booking.meeting_url} target="_blank" rel="noreferrer" className="tech-action-btn primary">
-                  Join video call
-                </a>
+              <span>Video call</span>
+              {booking.status === "confirmed" ? (
+                <span className="video-join">
+                  <Link to={callPath(booking.id)} className="tech-action-btn primary">
+                    Join video call
+                  </Link>
+                  <small>In the app. Opens 15 minutes before your time.</small>
+                </span>
               ) : (
-                <strong>Coming soon</strong>
+                <strong>{booking.status === "pending" ? "Available once confirmed" : "Closed"}</strong>
               )}
             </div>
           )}
