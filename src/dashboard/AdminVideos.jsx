@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import api from "../api/client";
 import { Link } from "react-router-dom";
 import "./AdminArticles.css";
+import ContentAutomationPanel from "./ContentAutomationPanel";
 
 const API = "/api/diy-videos";
 
@@ -58,6 +59,8 @@ export default function AdminVideos() {
         </Link>
       </div>
 
+      <ContentAutomationPanel kind="videos" onCreated={load} />
+
       <div className="admin-articles-filters">
         <input
           value={search}
@@ -106,6 +109,14 @@ export default function AdminVideos() {
 
                   <td>
                     <span className="article-title"> {v.title} </span>
+                    {v.source === "ai" && <span className="ai-badge" title="Found by the weekly YouTube automation">AI</span>}
+                    {v.youtube_id && (
+                      <div>
+                        <a className="yt-link" href={`https://www.youtube.com/watch?v=${v.youtube_id}`} target="_blank" rel="noreferrer">
+                          Watch on YouTube ↗
+                        </a>
+                      </div>
+                    )}
                   </td>
 
                   <td>{v.category}</td>

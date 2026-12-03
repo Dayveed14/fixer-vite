@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api, { TIMEOUTS } from "../api/client";
 import "./ArticleForm.css";
+import VideoPlayer from "../components/VideoPlayer";
+import { youtubeId } from "../api/automation.api";
 
 const API = "/api/diy-videos";
 
@@ -198,11 +200,16 @@ export default function EditVideo() {
             <label>Video File</label>
 
             <input type="file" accept="video/*" onChange={handleVideo} />
+            {youtubeId(preview) && (
+              <small className="field-hint">This video plays from YouTube. Only choose a file if you want to replace it with your own upload.</small>
+            )}
           </div>
 
           {preview && (
             <div className="image-preview">
-              <video src={preview} controls style={{ maxWidth: "100%" }} />
+              <div style={{ maxWidth: 640 }}>
+                <VideoPlayer url={preview} title="Preview" />
+              </div>
             </div>
           )}
 

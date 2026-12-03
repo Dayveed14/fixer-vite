@@ -87,6 +87,14 @@ visitors sign in and come straight back. Nothing to configure here: the
 backend holds the LiveKit settings. The LiveKit code (~190 kB gzipped) is
 split out and only downloaded when someone opens a call.
 
+## Weekly content
+
+The backend writes one AI article a week (published automatically) and finds
+YouTube DIY videos as drafts (see the backend README, "Weekly content"). In
+the admin Articles and DIY Videos pages, the "Automatic content" panel shows
+the last runs and can run it now. AI-made items carry an **AI** badge. YouTube
+videos play through YouTube's privacy-enhanced embed (`VideoPlayer.jsx`).
+
 ## Forgot password
 
 "Forgot Password?" on the sign-in page → `/forgot-password` (enter email) →

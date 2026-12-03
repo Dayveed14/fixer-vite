@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import api, { getStoredUser } from "../api/client";
 import { toRichHtml } from "../utils/richText";
+import VideoPlayer from "./VideoPlayer";
+import { youtubeId } from "../api/automation.api";
 import "../dashboard/Article.css";
 import Navbar from "./components/Navbar";
 import SEO from "./SEO";
@@ -87,7 +89,9 @@ export default function UserVideo() {
           description,
           thumbnailUrl: video.thumbnail_url ? [video.thumbnail_url] : undefined,
           uploadDate: video.created_at,
-          contentUrl: video.video_url,
+          ...(youtubeId(video.video_url)
+            ? { embedUrl: `https://www.youtube.com/embed/${youtubeId(video.video_url)}` }
+            : { contentUrl: video.video_url }),
           publisher: {
             "@type": "Organization",
             name: "Fixer",
@@ -101,13 +105,7 @@ export default function UserVideo() {
           ← Back to Videos
         </Link>
         <div className="article-container">
-          <video
-            src={video.video_url}
-            poster={video.thumbnail_url}
-            className="hero-image"
-            controls
-            playsInline
-          />
+          <VideoPlayer url={video.video_url} poster={video.thumbnail_url} title={video.title} className="hero-image" />
 
           <div className="article-content">
             <span className="article-category">{video.category}</span>

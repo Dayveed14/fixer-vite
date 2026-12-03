@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import api from "../api/client";
 import { Link } from "react-router-dom";
 import "./AdminArticles.css";
+import ContentAutomationPanel from "./ContentAutomationPanel";
 
 const API = "/api/articles";
 
@@ -58,6 +59,8 @@ export default function AdminArticles() {
         </Link>
       </div>
 
+      <ContentAutomationPanel kind="article" onCreated={load} />
+
       <div className="admin-articles-filters">
         <input
           value={search}
@@ -106,6 +109,7 @@ export default function AdminArticles() {
 
                   <td>
                     <span className="article-title"> {a.title} </span>
+                    {a.source === "ai" && <span className="ai-badge" title="Written by the weekly AI automation">AI</span>}
                   </td>
 
                   <td>{a.category}</td>
