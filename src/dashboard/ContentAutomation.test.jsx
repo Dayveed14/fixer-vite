@@ -81,6 +81,26 @@ describe("automatic content panel", () => {
     expect(onCreated).toHaveBeenCalled();
   });
 
+  it("offers the starter articles until they're added", async () => {
+    api.get.mockResolvedValueOnce({ data: status({ starter_remaining: 10 }) }).mockResolvedValue({ data: status({ starter_remaining: 0 }) });
+    api.post.mockResolvedValueOnce({ data: { added: 10, skipped: 0, photos: true } });
+    const onCreated = vi.fn();
+    const user = userEvent.setup();
+    render(<ContentAutomationPanel kind="article" onCreated={onCreated} />);
+    await user.click(await screen.findByRole("button", { name: "Add 10 starter articles" }));
+    expect(api.post).toHaveBeenCalledWith("/api/automation/starter-articles", {}, { timeout: 180000 });
+    expect(await screen.findByText("Published 10 starter articles with cover photos.")).toBeInTheDocument();
+    expect(onCreated).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /starter articles/ })).not.toBeInTheDocument();
+  });
+
+  it("no starter offer on the videos page", async () => {
+    api.get.mockResolvedValueOnce({ data: status({ starter_remaining: 10 }) });
+    render(<ContentAutomationPanel kind="videos" />);
+    await screen.findByRole("button", { name: "Find videos now" });
+    expect(screen.queryByRole("button", { name: /starter/ })).not.toBeInTheDocument();
+  });
+
   it("shows server errors", async () => {
     api.get.mockResolvedValue({ data: status() });
     api.post.mockRejectedValueOnce(new Error("YOUTUBE_API_KEY isn't set, so videos can't be searched."));

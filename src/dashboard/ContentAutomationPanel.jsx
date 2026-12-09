@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { findVideosNow, getAutomationStatus, writeArticleNow } from "../api/automation.api";
+import { addStarterArticles, findVideosNow, getAutomationStatus, writeArticleNow } from "../api/automation.api";
 import "./ContentAutomationPanel.css";
 
 const when = (value) => {
@@ -55,6 +55,24 @@ export default function ContentAutomationPanel({ kind, onCreated }) {
     load();
   }, [load]);
 
+  const addStarters = async () => {
+    setBusy("starter");
+    setMessage(null);
+    try {
+      const r = await addStarterArticles();
+      setMessage({
+        tone: "ok",
+        text: `Published ${r.added} starter article${r.added === 1 ? "" : "s"}${r.photos ? " with cover photos" : ""}.`,
+      });
+      onCreated?.();
+    } catch (err) {
+      setMessage({ tone: "error", text: err.message });
+    } finally {
+      setBusy(false);
+      load();
+    }
+  };
+
   const run = async () => {
     setBusy(true);
     setMessage(null);
@@ -95,14 +113,26 @@ export default function ContentAutomationPanel({ kind, onCreated }) {
             ))}
           </ul>
         )}
+        {kind === "article" && status.starter_remaining > 0 && (
+          <div className="automation-panel__starter">
+            <p>
+              Get the blog going with {status.starter_remaining} ready-written guides (power surges, overheating,
+              batteries, scams, backups and more). They're published straight away{status.photos ? " with cover photos" : ""};
+              edit or delete any of them afterwards.
+            </p>
+            <button type="button" className="automation-panel__btn secondary" onClick={addStarters} disabled={Boolean(busy)}>
+              {busy === "starter" ? "Adding…" : `Add ${status.starter_remaining} starter articles`}
+            </button>
+          </div>
+        )}
         {message && (
           <p className={`automation-panel__msg ${message.tone}`} role={message.tone === "error" ? "alert" : "status"}>
             {message.text}
           </p>
         )}
       </div>
-      <button type="button" className="automation-panel__btn" onClick={run} disabled={busy || !status.ai}>
-        {busy ? copy.busy : copy.button}
+      <button type="button" className="automation-panel__btn" onClick={run} disabled={Boolean(busy) || !status.ai}>
+        {busy === true ? copy.busy : copy.button}
       </button>
     </section>
   );

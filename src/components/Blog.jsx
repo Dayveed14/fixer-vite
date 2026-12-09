@@ -7,11 +7,8 @@ import { Link } from "react-router-dom";
 import api from "../api/client";
 import CoverImage from "./decor/CoverImage";
 
-const CATEGORIES = [
-  "All",
-  "Laptops",
-  "PC",
-];
+// Same categories as the admin article form (and the weekly AI articles).
+const CATEGORIES = ["All", "Hardware", "Software", "Networking", "Security", "Maintenance"];
 
 export default function Blog() {
   const [activeCategory, setActiveCategory] = useState("All");

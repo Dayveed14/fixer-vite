@@ -19,3 +19,7 @@ export function youtubeId(url) {
   );
   return m ? m[1] : null;
 }
+
+/** Publish the ten ready-written starter guides (skips any already there). */
+export const addStarterArticles = () =>
+  api.post("/api/automation/starter-articles", {}, LONG).then((r) => r.data);
