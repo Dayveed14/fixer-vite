@@ -34,14 +34,14 @@ const IconPlay = () => (
   </svg>
 );
 const DEFAULT_AVATAR = "https://i.pravatar.cc/40?img=15";
+// Articles come with `author`; videos with first_name / last_name.
+const authorOf = (item) => item.author || [item.first_name, item.last_name].filter(Boolean).join(" ");
 
 export default function DIYSection() {
   const [tab, setTab] = useState("articles");
   const [articles, setArticles] = useState([]);
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
-
-
 
   // Refetch whenever the active tab changes
   useEffect(() => {
@@ -153,11 +153,11 @@ export default function DIYSection() {
             <div className="diy__meta">
               <img
                 src={DEFAULT_AVATAR}
-                alt={featured.first_name}
+                alt={authorOf(featured)}
                 className="diy__avatar"
               />
               <span className="diy__author">
-                {featured.author}
+                {authorOf(featured)}
               </span>
               <span className="diy__dot">·</span>
               <span className="diy__date">
@@ -196,24 +196,25 @@ export default function DIYSection() {
                   </Link>
                   <div className="diy__meta diy__meta--sm">
                     <img
-                      src={featured.avatar}
+                      src={DEFAULT_AVATAR}
                       alt=""
                       className="diy__avatar diy__avatar--sm"
                     />
                     <span className="diy__author">
-                      {featured.author}
+                      {authorOf(item)}
                     </span>
                     <span className="diy__dot">·</span>
                     <span className="diy__date">
-                      {new Date(featured.created_at).toLocaleDateString()} ·{" "}
-                      {featured.readTime}
+                      {new Date(item.created_at).toLocaleDateString()}
                     </span>
                   </div>
                 </div>
               </div>
             ))}
-            {tab === "articles" && items.length > 1 + MAX_RELATED && (
-              <Link to="/blog" className="diy__see-all">See all articles →</Link>
+            {items.length > 1 + MAX_RELATED && (
+              <Link to={tab === "articles" ? "/blog" : "/blog?tab=videos"} className="diy__see-all">
+                See all {tab} →
+              </Link>
             )}
           </div>
         </div>
