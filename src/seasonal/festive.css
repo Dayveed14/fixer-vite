@@ -1,0 +1,135 @@
+/* ===========================
+   Festive season (1 Dec – 6 Jan): banner, header lights, snow
+=========================== */
+
+/* ---------- Banner ---------- */
+.festive-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 9px 48px;
+  background: linear-gradient(90deg, #b3121f 0%, #c8202e 50%, #b3121f 100%);
+  color: #fff;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.9rem;
+  position: relative;
+  z-index: 201; /* above the sticky header's shadow */
+}
+.festive-banner__text { margin: 0; font-weight: 600; letter-spacing: -0.01em; text-align: center; }
+.festive-banner__from { font-weight: 400; opacity: 0.9; }
+.festive-banner__off {
+  flex: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.festive-banner__off:hover { background: rgba(255, 255, 255, 0.26); }
+.festive-banner__off:focus-visible { outline: 2px solid #ffd54f; outline-offset: 2px; }
+
+@media (max-width: 768px) {
+  .festive-banner { padding: 8px 16px; gap: 10px; font-size: 0.8rem; justify-content: space-between; }
+  .festive-banner__from { display: none; }
+}
+
+/* ---------- Lights along the bottom edge of the header ---------- */
+.festive-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 1;
+}
+.festive-lights__wire {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 10px;
+  overflow: visible;
+}
+.festive-lights__wire path { fill: none; stroke: #2f3b2f; stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: 0.7; }
+
+.festive-bulb {
+  position: absolute;
+  top: 3px;
+  width: 7px;
+  height: 11px;
+  margin-left: -3.5px;
+  border-radius: 50% 50% 45% 45% / 40% 40% 60% 60%;
+  background: var(--bulb);
+  box-shadow: 0 0 6px 2px var(--glow);
+  animation: festive-twinkle 2.4s ease-in-out infinite;
+}
+/* Cap where the bulb meets the wire */
+.festive-bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 1.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: #3d463d;
+}
+/* Bulbs hang on the dips of the wire */
+.festive-bulb:nth-child(odd) { top: 6px; }
+
+.festive-bulb--0 { --bulb: #ff4d5e; --glow: rgba(255, 77, 94, 0.75); }
+.festive-bulb--1 { --bulb: #ffd54f; --glow: rgba(255, 213, 79, 0.8); }
+.festive-bulb--2 { --bulb: #4cd07d; --glow: rgba(76, 208, 125, 0.75); }
+.festive-bulb--3 { --bulb: #5aa8ff; --glow: rgba(90, 168, 255, 0.8); }
+
+@keyframes festive-twinkle {
+  0%, 100% { opacity: 1; box-shadow: 0 0 7px 2px var(--glow); }
+  50% { opacity: 0.45; box-shadow: 0 0 2px 0 var(--glow); }
+}
+
+@media (max-width: 768px) {
+  /* Fewer bulbs on phones: hide every other one */
+  .festive-bulb:nth-of-type(even) { display: none; }
+}
+
+/* ---------- Snow ---------- */
+.festive-snow {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none; /* never blocks clicks or scrolling */
+  z-index: 150;          /* above the page, below the header and dialogs */
+}
+
+/* ---------- "Turn back on" button (after a visitor turned effects off) ---------- */
+.festive-restore {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 150;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #4F6AF0;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  opacity: 0.85;
+}
+.festive-restore:hover { opacity: 1; }
+.festive-restore:focus-visible { outline: 2px solid #4F6AF0; outline-offset: 2px; }
+
+/* People who ask for less motion get still lights and no snow */
+@media (prefers-reduced-motion: reduce) {
+  .festive-bulb { animation: none; }
+}

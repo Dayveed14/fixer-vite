@@ -1,19 +1,23 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
-// All backend calls go through src/api/client.js (base URL, cookies,
-// CSRF header, timeouts, error normalisation).
-import './App.css';
-import './styles/tech.css';
-import App from './App';
-import ErrorBoundary from './components/components/ErrorBoundary';
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <ErrorBoundary fullPage>
-    <HelmetProvider>
-      <BrowserRouter>
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+// Self-hosted fonts (no Google Fonts request, latin subset only)
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource/poppins/latin-400.css";
+import "@fontsource/poppins/latin-500.css";
+import "@fontsource/poppins/latin-600.css";
+import "@fontsource/poppins/latin-700.css";
+import "./index.css";
+import "./motion/motion.css";
+import App from "./App";
+import { AuthProvider } from "./context/AuthContext";
+import { LanguageProvider } from "./context/LanguageContext";
+
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <AuthProvider>
+      <LanguageProvider>
         <App />
-      </BrowserRouter>
-    </HelmetProvider>
-  </ErrorBoundary>
+      </LanguageProvider>
+    </AuthProvider>
+  </StrictMode>
 );

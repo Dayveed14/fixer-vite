@@ -7,6 +7,7 @@
   } from "react-icons/hi2";
   import { useNavigate, useLocation, Link } from "react-router-dom";
   import "../css/Navbar.css";
+  import { FestiveBanner, FestiveLights, FestiveRestore, FestiveSnow } from "../../seasonal/Festive";
   import logo from "../img/logo.png";
 
   const NAV_LINKS = [
@@ -85,6 +86,8 @@
 
     return (
       <>
+        {/* Festive season (1 Dec – 6 Jan): switches itself on and off */}
+        <FestiveBanner />
         <nav className="navbar">
           {/* Logo */}
           <a href="#home" className="navbar__logo" onClick={(e) => handleNav(e, "#home")}>
@@ -218,7 +221,10 @@
             <span />
             <span />
           </button>
+          <FestiveLights />
         </nav>
+        <FestiveSnow />
+        <FestiveRestore />
 
         {/* Mobile drawer */}
         <div className={`navbar__drawer ${menuOpen ? "open" : ""}`}>
