@@ -1,107 +1,162 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import SiteLayout from "./components/SiteLayout";
-import ScrollManager from "./components/ScrollManager";
-import RouteSeo from "./components/RouteSeo";
-import PrivateRoute from "./components/PrivateRoute";
-import Home from "./pages/Home";
-import Modules from "./pages/Modules";
-import Savings from "./pages/Savings";
-import Budget from "./pages/Budget";
-import FinLit101 from "./pages/FinLit101";
-import ArticlesPage from "./pages/ArticlesPage";
-import ArticleDetail from "./pages/ArticleDetail";
-import AboutPage from "./pages/AboutPage";
-import Login from "./pages/Login";
-import SignUp from "./pages/SignUp";
-import ContactUs from "./pages/ContactUs";
-import NotFound from "./pages/NotFound";
-import AlertsPage from "./pages/AlertsPage";
-import ModuleDetail from "./pages/ModuleDetail";
-import HelpNow from "./pages/HelpNow";
-const Simulator = lazy(() => import("./pages/Simulator"));
-import Verify from "./pages/Verify";
-import ReportScam from "./pages/ReportScam";
-import Faq from "./pages/Faq";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import Unsubscribe from "./pages/Unsubscribe";
+import "./components/css/App.css";
+import AdminRoutes from "./components/AdminRoutes";
+import UserPrivateRoutes from "./components/UserPrivateRoutes";
+import TechnicianPrivateRoutes from "./components/TechnicianPrivateRoutes";
+import BookCall from "./components/BookCall";
+import MailIn from "./components/MailIn";
+import Shipment from "./components/Shipment";
+import Home from "./components/Home";
+import Diagnosis from "./components/Diagnosis";
+import AdminDiagnosis from "./components/AdminDiagnosis";
+import ScrollToHash from "./components/components/ScrollToHash";
+import Login from "./components/Login";
+import Register from "./components/Register";
+import UserArticle from "./components/UserArticle";
+import UserVideo from "./components/UserVideo";
+import UserDashboard from "./dashboard/UserDashboard";
+import AdminDashboard from "./dashboard/AdminDashboard";
+import TechnicianDashboard from "./dashboard/TechnicianDashboard";
+import TechnicianJobs from "./dashboard/TechnicianJobs";
+import TechnicianAppointments from "./dashboard/TechnicianAppointments";
+import TechnicianRepairs from "./dashboard/TechnicianRepairs";
+import TechnicianHistory from "./dashboard/TechnicianHistory";
+import TechnicianSettings from "./dashboard/TechnicianSettings";
+import UserSettings from "./dashboard/UserSettings";
+import AdminSettings from "./dashboard/AdminSettings";
+import AdminPricing from "./dashboard/AdminPricing";
+import AdminArticles from "./dashboard/AdminArticles";
+import UserLayout from "./dashboard/UserLayout";
+import AdminLayout from "./dashboard/AdminLayout";
+import TechnicianLayout from "./dashboard/TechnicianLayout";
+import RegisterDevice from "./dashboard/RegisterDevice";
+import AdminBookings from "./dashboard/AdminBookings";
+import AdminTechnicians from "./dashboard/AdminTechnicians";
+import AdminUsers from "./dashboard/AdminUsers";
+import AdminTickets from "./dashboard/AdminTickets";
+import AdminTicketDetail from "./dashboard/AdminTicketDetail";
+import AdminTicketEdit from "./dashboard/AdminTicketEdit";
+import AddArticle from "./dashboard/AddArticle";
+import AddUsers from "./dashboard/AddUsers";
+import EditUser from "./dashboard/EditUser";
+import AdminPayments from "./dashboard/AdminPayments";
+import Article from "./dashboard/Article";
+import EditArticle from "./dashboard/EditArticle";
+import AdminVideos from "./dashboard/AdminVideos";
+import AdminShipments from "./dashboard/AdminShipments";
+import AddVideo from "./dashboard/AddVideo";
+import EditVideo from "./dashboard/EditVideo";
+import AboutFixer from "./components/AboutFixer"
+import Blog from "./components/Blog"
+import ContactUs from "./components/ContactUs"
+import Community from "./components/Community"
+import ShipmentPolicy from "./components/ShipmentPolicy"
+import Help from "./components/Help"
+import PrivacyPolicy from "./components/PrivacyPolicy"
+import Cookies from "./components/Cookies"
+import UserAppointments from "./dashboard/UserAppointments"
+import UserAppointmentDetail from "./dashboard/UserAppointmentDetail"
+import UserJobDetail from "./dashboard/UserJobDetail"
+import UserShipments from "./dashboard/UserShipments"
+import SignedInRoutes from "./components/SignedInRoutes"
+import ForgotPassword from "./components/auth/ForgotPassword"
+import ResetPassword from "./components/auth/ResetPassword"
 
-// Admin screens are only needed by admins — load them on demand
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const AddArticle = lazy(() => import("./pages/AddArticle"));
-
-// Learner area (logged-in users)
-const AccountLayout = lazy(() => import("./pages/account/AccountLayout"));
-const Overview = lazy(() => import("./pages/account/Overview"));
-const MyModules = lazy(() => import("./pages/account/MyModules"));
-const BudgetPlanner = lazy(() => import("./pages/account/BudgetPlanner"));
-const SavedArticles = lazy(() => import("./pages/account/SavedArticles"));
-const Settings = lazy(() => import("./pages/account/Settings"));
-const Assessment = lazy(() => import("./pages/account/Assessment"));
-const Spending = lazy(() => import("./pages/account/Spending"));
-const MyQuestions = lazy(() => import("./pages/account/MyQuestions"));
-const Learn = lazy(() => import("./pages/Learn"));
-
+// The video call (LiveKit) is only downloaded when someone opens a call.
+const VideoCall = lazy(() => import("./components/call/VideoCall"));
+const callFallback = <div className="fixer-call-loading">Opening your call…</div>;
 function App() {
   return (
-    <BrowserRouter>
-      <ScrollManager />
-      <RouteSeo />
-      <Suspense fallback={<div className="page-loader" aria-label="Loading" />}>
-        <Routes>
-          {/* Public pages — share the navigation bar and footer */}
-          <Route element={<SiteLayout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/modules" element={<Modules />} />
-            <Route path="/savings" element={<Savings />} />
-            <Route path="/budget" element={<Budget />} />
-            <Route path="/finlit" element={<FinLit101 />} />
-            <Route path="/module/:id" element={<ModuleDetail />} />
-            <Route path="/articles" element={<ArticlesPage />} />
-            <Route path="/article/:id" element={<ArticleDetail />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/alerts" element={<AlertsPage />} />
-            <Route path="/help-now" element={<HelpNow />} />
-            <Route path="/simulator" element={<Simulator />} />
-            <Route path="/verify" element={<Verify />} />
-            <Route path="/report" element={<ReportScam />} />
-            <Route path="/questions" element={<Faq />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/unsubscribe" element={<Unsubscribe />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<SignUp />} />
-            <Route path="/contactUs" element={<ContactUs />} />
+    <>
+      <ScrollToHash />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/shipment" element={<Shipment />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/userarticle/:slug" element={<UserArticle />} />
+        <Route path="/uservideo/:slug" element={<UserVideo />} />
+        <Route path="/about"    element={<AboutFixer />} />
+        <Route path="/blog"     element={<Blog />} />
+        <Route path="/contact"  element={<ContactUs />} />
+        <Route path="/community" element={<Community />} />
+        <Route path="/shipment-policy" element={<ShipmentPolicy />} />
+        <Route path="/help"     element={<Help />} />
+        <Route path="/privacy"  element={<PrivacyPolicy />} />
+        <Route path="/cookies"  element={<Cookies />} />
 
-            {/* Any logged-in user */}
-            <Route element={<PrivateRoute />}>
-              <Route path="/account" element={<AccountLayout />}>
-                <Route index element={<Overview />} />
-                <Route path="modules" element={<MyModules />} />
-                <Route path="budget" element={<BudgetPlanner />} />
-                <Route path="spending" element={<Spending />} />
-                <Route path="questions" element={<MyQuestions />} />
-                <Route path="saved" element={<SavedArticles />} />
-                <Route path="settings" element={<Settings />} />
-                <Route path="check" element={<Assessment />} />
-              </Route>
-              <Route path="/learn/:moduleId" element={<Learn />} />
-            </Route>
+        {/* User Layout */}
+        {/* In-app video call: customer, technician or admin */}
+        <Route element={<SignedInRoutes />}>
+          <Route
+            path="/call/:bookingId"
+            element={
+              <Suspense fallback={callFallback}>
+                <VideoCall />
+              </Suspense>
+            }
+          />
+        </Route>
 
-            <Route path="*" element={<NotFound />} />
+        <Route element={<UserPrivateRoutes />}>
+        <Route element={<UserLayout />}>
+          <Route path="/dashboard" element={<UserDashboard />} />
+          <Route path="/book" element={<BookCall />} />
+          <Route path="/mailin" element={<MailIn />} />
+          <Route path="/diagnosis" element={<Diagnosis />} />
+          <Route path="/dashboard" element={<UserDashboard />} />
+          <Route path="/registerdevice" element={<RegisterDevice />} />
+          <Route path="/user/settings" element={<UserSettings />} />
+          <Route path="/user/appointments" element={<UserAppointments />} />
+          <Route path="/userappointment/:id" element={<UserAppointmentDetail />} />
+          <Route path="/userjob/:id" element={<UserJobDetail />} />
+          <Route path="/usershipments" element={<UserShipments />} />
+          
+        </Route>
+        </Route>
+        {/* Technician Layout */}
+          <Route element={<TechnicianPrivateRoutes />}>
+          <Route element={<TechnicianLayout />}>
+              <Route path="/techniciandashboard" element={<TechnicianDashboard />} />
+              <Route path="/technician/jobs" element={<TechnicianJobs />} />
+              <Route path="/technician/appointments" element={<TechnicianAppointments />} />
+              <Route path="/technician/repairs" element={<TechnicianRepairs />} />
+              <Route path="/technician/history" element={<TechnicianHistory />} />
+              <Route path="/technician/settings" element={<TechnicianSettings />} />
           </Route>
-
-          {/* Admin only */}
-          <Route element={<PrivateRoute requiredRole="admin" />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/addarticle" element={<AddArticle />} />
-            <Route path="/editarticle/:id" element={<AddArticle />} />
+          </Route>
+          {/* Admin Layout */}
+          <Route element={<AdminRoutes />}>
+          <Route element={<AdminLayout />}>
+              <Route path="/admindashboard" element={<AdminDashboard />} />
+              <Route path="/adminarticles" element={<AdminArticles />} />
+              <Route path="/admin/bookings" element={<AdminBookings />} />
+              <Route path="/admin/technicians" element={<AdminTechnicians />} />
+              <Route path="/admin/diagnosis" element={<AdminDiagnosis />} />
+              <Route path="/admintickets" element={<AdminTickets />} />
+              <Route path="/admin/tickets/:id" element={<AdminTicketDetail />} />
+              <Route path="/admin/tickets/edit/:id" element={<AdminTicketEdit />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/dashboard/admin/articles/new" element={<AddArticle />} />
+              <Route path="/admin/users/new" element={<AddUsers />} />
+              <Route path="/admin/users/edit/:id" element={<EditUser />} />
+              <Route path="/admin/technicians/edit/:id" element={<EditUser />} />
+              <Route path="/admin/payments" element={<AdminPayments />} />
+              <Route path="/article/:slug" element={<Article />} />
+              <Route path="/admin/settings" element={<AdminSettings />} />
+              <Route path="/adminpricing" element={<AdminPricing />} />
+              <Route path="/admin/editarticle/:slug" element={<EditArticle />} />
+              <Route path="/adminvideos" element={<AdminVideos />} />
+              <Route path="/adminshipments" element={<AdminShipments />} />
+              <Route path="/adminvideos/new" element={<AddVideo />} />
+              <Route path="/admin/editvideo/:id" element={<EditVideo />} />
+          </Route>
           </Route>
         </Routes>
-      </Suspense>
-    </BrowserRouter>
+      </>
   );
 }
-
 export default App;

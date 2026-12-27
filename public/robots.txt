@@ -1,12 +1,40 @@
-# MoneyMentor: public pages are open to search engines; account and admin pages are not.
 User-agent: *
 Allow: /
-Disallow: /account
-Disallow: /learn/
-Disallow: /dashboard
-Disallow: /addarticle
-Disallow: /editarticle/
-Disallow: /reset-password
-Disallow: /unsubscribe
+Allow: /about
+Allow: /blog
+Allow: /contact
+Allow: /community
+Allow: /shipment-policy
+Allow: /help
+Allow: /privacy
+Allow: /cookies
+Allow: /userarticle/
+Allow: /uservideo/
 
-Sitemap: https://moneymentorng.com/sitemap.xml
+# Auth, checkout, and logged-in areas — no SEO value, and content only
+# renders after login anyway.
+Disallow: /login
+Disallow: /register
+Disallow: /shipment
+Disallow: /dashboard
+Disallow: /book
+Disallow: /mailin
+Disallow: /diagnosis
+Disallow: /registerdevice
+Disallow: /user/
+Disallow: /userappointment/
+Disallow: /userjob/
+Disallow: /usershipments
+Disallow: /call/
+Disallow: /techniciandashboard
+Disallow: /technician/
+Disallow: /admindashboard
+Disallow: /adminarticles
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admintickets
+Disallow: /article/
+Disallow: /adminvideos
+Disallow: /adminvideos/
+
+Sitemap: https://fixerng.app/sitemap.xml

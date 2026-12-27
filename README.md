@@ -1,141 +1,138 @@
-# MoneyMentor — Frontend (Vite + React)
+# Fixer — web app
 
-## Run it
+The customer, technician and admin web app for [fixerng.app](https://fixerng.app):
+FixBot diagnosis, paid support calls (voice, video, remote), device pickup and
+repair across Abuja, DIY articles and videos. React 19 + Vite, deployed on
+Vercel; the Android app wraps the same build with Capacitor.
+
+Backend: [fixer-backend](https://github.com/Dayveed14/fixer-backend).
+
+## Run it locally
+
 ```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run build     # production build → dist/
-npm run preview   # serve the build locally
-npm run lint
+npm ci
+cp .env.example .env.local      # point VITE_API_BASE_URL at your backend
+npm run dev                     # http://localhost:5173
 ```
 
-### Working on the UI without the backend
-Create `.env.local` with `VITE_USE_MOCKS=true` and the articles pages use the
-sample articles in `src/lib/mockArticles.js` instead of calling the PHP API.
+The backend only accepts browser requests from the origins in its CORS
+list (`http://localhost:5173` for development), so keep the dev port at 5173.
 
-The API URL lives in one place: `src/config/api.js`. Copy `.env.example` to
-`.env.local` and set `VITE_API_URL` (e.g. `http://localhost:8080` when running the
-backend with docker compose). On Vercel set the same variable in project settings.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server with hot reload |
+| `npm test` | All unit, component and SEO tests (Vitest + Testing Library) |
+| `npm run build` | Regenerates `public/sitemap.xml`, then builds to `dist/` |
+| `npm run preview` | Serves the production build locally |
 
-## Structure
+## Environment variables
+
+See `.env.example`. All are read at build time:
+
+| Variable | Needed | Purpose |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | yes | Backend URL (falls back to the production API) |
+| `VITE_PAYSTACK_PUBLIC_KEY` | yes | Paystack public key for checkout |
+| `VITE_API_TIMEOUT_MS` | no | Default request timeout (30 s) |
+| `VITE_MESHCENTRAL_WEB_URL` | no | MeshCentral console for remote sessions |
+
+## How the code is organised
+
 ```
 src/
-  main.jsx, App.jsx, index.css     entry, routes, global styles
-  config/api.js                    API base URL + apiFetch() helper
-  utils/auth.js                    login session helpers (remember-me aware)
-  lib/articles.js                  useArticles() hook, fetchArticle(), reading time
-  hooks/useActiveSection.js        scroll-spy for the nav on the home page
-  components/                      reusable sections, each with its own .css
-  pages/                           one file per route, each with its own .css
-  assets/images/                   optimised .webp images
+  api/            One HTTP client (client.js) + a module per area
+                  (auth, bookings, payments, shipments, pricing, technician, diagnosis)
+  components/     Public pages (Home, Blog, Help…) and shared pieces
+    components/   Home page sections — Hero.jsx is the "workbench" banner + FixBot modal
+    account/      Settings page + change password, shared by all three dashboards
+    auth/         Forgot password and reset password pages
+    call/         In-app video call (LiveKit), loaded only when a call opens
+    fixbot/       FixBot mascot (pure SVG/CSS)
+    decor/        Circuit/blueprint artwork
+  dashboard/      Customer, technician and admin dashboards and their pages
+  config/seo.js   Site URL, default title/description (one place to change the domain)
+  styles/tech.css Shared "workbench" accents (circuit traces, blueprint grid)
+  utils/          Schedule rules, shipment statuses, notification links, row links
+scripts/          Sitemap generator (+ its tests)
 ```
 
-## Deploying on Vercel
-Framework preset: **Vite**, output directory: **dist**. Environment variables:
-- `VITE_API_URL`: the Render API URL (no trailing slash)
-- `VITE_SITE_URL`: `https://moneymentorng.com`, so canonical links always use the main domain
+**API client** (`src/api/client.js`): every request goes through it. It sends
+the session cookie, adds the `X-Fixer-Client: web` header the backend requires
+on state-changing requests (CSRF protection), applies timeouts, turns every
+failure into an `ApiError` with a readable `message`, and sends the user to
+`/login` when the session ends.
 
-`vercel.json` adds the SPA fallback (refreshing `/modules` etc. works), serves `/sitemap.xml` from the API,
-sets security headers and long caching for built assets. If the API ever moves to a new address, update the
-sitemap line in `vercel.json` too. Page titles, descriptions and structured data live in `src/lib/seo.js`.
+**Sessions:** the backend keeps the session in an httpOnly cookie; the app only
+keeps the display copy of the user (name, role) in `localStorage`. Changing the
+password in Settings signs the account out everywhere else.
 
-## Learner area (logged-in users)
-| Route | What |
-|---|---|
-| `/account/check` | Knowledge check (12 questions across six topics + goals). Builds a personal learning path; wrong answers become key lessons. Retaking it shows progress since the first check |
-| `/account` | Dashboard: progress ring, next lesson, module progress, budget snapshot, saved articles, badges |
-| `/account/modules` | Every lesson and quiz, with what's done |
-| `/learn/:moduleId?lesson=…` / `?step=quiz` | Lesson reader and module quiz (pass mark 80%) |
-| `/account/budget` | Budget planner compared with 50/30/20 |
-| `/account/spending` | Spending tracker: log expenses, plan vs actual per line and per need/want/saving, 6-month trend |
-| `/account/questions` | Ask an expert: ask the team a question, answers arrive here and by email |
-| `/account/saved` | Saved articles |
-| `/account/settings` | Change name / password, log out |
+## Dashboards
 
-There are six modules: Saving strategy, Budgeting, Financial literacy 101 (`src/data/modules.js`)
-and Debt & credit, Investing basics, Financial planning (`src/data/modulesMore.js`, with public pages at
-`/module/debt`, `/module/investing`, `/module/planning`). Course content lives in those two files. Lesson ids there must match
-`src/modules.php` in the API, which only saves progress for known ids. Badges are
-worked out from progress in `src/lib/achievements.js`.
+| Role | Home | Highlights |
+| --- | --- | --- |
+| Customer | `/dashboard` | Appointments, pickups & repair approvals (pay quote), devices, FixBot |
+| Technician | `/techniciandashboard` | Assigned jobs, appointments (call / video / remote), repairs to report |
+| Admin | `/admindashboard` | Tickets, bookings, shipments & quotes, payments & alerts, pricing engine, content |
 
-Login sends admins to `/dashboard`, users who haven't taken the knowledge check to
-`/account/check`, and everyone else to `/account` (or back to the page that asked
-them to log in). Questions and path rules live in `src/data/assessment.js`.
+Every stat card, table row and quick action links to the page behind it
+(covered by `src/dashboard/dashboards.test.jsx`).
 
-Once a learner finishes every key lesson from their last check, the dashboard asks them to retake it,
-and both the result page and the dashboard show the before/after scores.
+## Video calls
 
-## Scam awareness
-- Safety bar on every page with "Check a message", "Got scammed?" and an **English/Pidgin** switch
-- "Is this a scam?" message checker (`src/lib/scamCheck.js`, runs in the browser), golden rules, latest alerts and "Ask us first" on the home page
-- `/alerts`: every alert; a shared link like `/alerts#alert-3` opens that alert
-- `/verify`: check a message, a loan app (FCCPC list) or an investment (SEC Nigeria) with yes/no red-flag checklists
-- `/help-now`: what to do in the first hour, bank emergency codes and where to report (managed in Admin → Help contacts)
-- `/report`: anyone can report a scam; admins can turn reports into public alerts
-- `/questions`: public FAQ of answered "Ask an expert" questions
-- WhatsApp share buttons on alerts, the golden rules, articles and the help pages (`src/components/ShareButtons.jsx`)
+Video appointments happen inside the site at `/call/<booking id>` (customer,
+technician or admin). The page asks the backend for a LiveKit pass, shows a
+camera/microphone check, then the call (video tiles, mute, camera, screen
+share, chat, leave). Before the call opens it says when it will; signed-out
+visitors sign in and come straight back. Nothing to configure here: the
+backend holds the LiveKit settings. The LiveKit code (~190 kB gzipped) is
+split out and only downloaded when someone opens a call.
 
-**Pidgin:** the safety bar, golden rules, message checker, alert labels and the help page switch to
-Nigerian Pidgin. Text lives in `src/lib/i18n.js` (and `ADVICE_PCM` / `title_pcm` in `scamCheck.js`).
-Admins can add a Pidgin summary to each alert. Have a native speaker review the wording before big campaigns.
+## Weekly content
 
-## Animations and interactive learning
-No animation library: CSS keyframes in `src/motion/motion.css` plus small hooks in `src/motion/hooks.js`
-(`useCountUp`, `useInView`, `useReducedMotion`, `buzz` for a short vibration on phones). Everything switches
-off when the device's "reduce motion" setting is on.
-- **Lessons:** text flows in, takeaways tick in, and finishing a lesson shows a short "Lesson complete +10 XP" moment.
-- **"Try it" widgets** (`src/widgets/`), placed in lessons by `src/widgets/index.jsx`:
-  compound interest (savings/why-save, finlit/foundations), 50/30/20 on your own pay (budgeting/rule-50-30-20),
-  need-or-want card sort (budgeting/needs-vs-wants), spot the red flags (finlit/phishing, finlit/otp-fraud),
-  true cost of a loan (debt/true-cost), inflation shrinking ₦10,000 (investing/why-invest),
-  Ponzi scheme collapse (investing/ponzi), net-worth seesaw (planning/net-worth). To add one, write a component and map it to `"module/lesson"`.
-- **Quizzes:** questions slide in, right answers pop and wrong ones shake, "3 in a row" streaks, keys 1–4 and Enter,
-  an animated score ring with stars and confetti on a pass, and a review of missed questions.
-- **Rewards** (dashboard): XP and levels (`src/lib/xp.js`: 10 per lesson, 50 per quiz passed, 25 for 100%),
-  a daily learning streak (from `active_days` in `api/progress.php`), and a toast when a badge unlocks.
-- **Scam simulator** (`/simulator`, `src/data/simulator.js`): six scenarios on a pretend phone (bank call, BVN text,
-  "wrong transfer", loan fee, double-your-money, job fee). Messages arrive one at a time; each choice leads to a
-  win or a loss with the red flags explained. Results are kept in the browser; spotting all six earns the "Scam spotter" badge.
+The backend writes one AI article a week (published automatically) and finds
+YouTube DIY videos as drafts (see the backend README, "Weekly content"). In
+the admin Articles and DIY Videos pages, the "Automatic content" panel shows
+the last runs and can run it now. AI-made items carry an **AI** badge. YouTube
+videos play through YouTube's privacy-enhanced embed (`VideoPlayer.jsx`).
 
-## Articles: formatting, photo credits and AI drafts
-- Article bodies render `## ` lines as section headings, `- ` lines as bullet lists and `**bold**` (`src/components/ArticleBody.jsx`). Plain text only, never HTML.
-- Stock photos show "Photo: name on Pixabay" (or Pexels) under the hero image, and the Articles page names both sources.
-- Admin → Articles → **Draft with AI** (`src/pages/admin/AiDraftModal.jsx`) asks the API to write a draft; it opens in the
-  editor with a "check before you publish" box and a **Find another photo** button. Setup (keys, starter pack, weekly drafts) is in the API README.
-- New category **Scams & Fraud** (keep `ARTICLE_CATEGORIES` in `src/lib/articles.js` in step with the API's `src/articles.php`).
+## Festive season
 
-## Account pages
-`/forgot-password`, `/reset-password?token=…` (from the email) and `/unsubscribe?e=…&t=…` (from newsletter emails).
+`src/seasonal/` adds a "Merry Christmas & Happy New Year" banner, twinkling
+header lights and falling snow to the public pages from 1 December to
+6 January (Abuja time), every year, by itself. Visitors can turn it off (and
+back on). `VITE_SEASONAL=off|on` forces it; `?festive=on` previews it.
 
-## Admin dashboard
-`/dashboard` tabs: Overview, Users (add, change role, reset password, delete, view
-progress), Articles (add, edit at `/editarticle/:id`, publish, delete), Scam alerts (Pidgin summary,
-email to subscribers), Scam reports (turn into alerts), Ask an expert (answer, add to FAQ), Help contacts
-(bank codes and agencies), Learning & quizzes (analytics, knowledge gain, research CSV, lesson videos),
-Messages (reply by email), Subscribers (send a newsletter). Most tabs can export CSV. Log-in state lives in `src/context/AuthContext.jsx`.
+## Forgot password
 
-## Navigation
-Home, Modules, Articles and About scroll to their section on the home page
-(`/#modules`, `/#articles`, `/#about`) and highlight as you scroll. From any
-other page the same links bring you back to that section. The Modules dropdown
-goes to each full module page; "See all articles" goes to `/articles`. The **Stay safe** menu holds
-Scam alerts, Check before you trust, Got scammed?, Report a scam and Ask an expert.
+"Forgot Password?" on the sign-in page → `/forgot-password` (enter email) →
+the emailed link opens `/reset-password?token=…`. The page removes the token
+from the address bar immediately, checks it, and lets the person choose a new
+password (8–72 characters); every device is then signed out.
 
-## Link previews
-`index.html` has default share tags and `public/og-image.png` (1200×630). Share buttons use the API's
-`share.php` page so WhatsApp shows the right title and image for each article or alert.
+## SEO
 
-## Backend
-The PHP API lives in its own project (`moneymentor_api`). Logged-in requests send
-`Authorization: Bearer <token>` automatically (see `apiFetch` in `src/config/api.js`).
-If the token expires or is rejected, the user is logged out locally.
+- Each public page sets its title, description and canonical URL with `<SEO path="…">`.
+- `npm run build` regenerates `public/sitemap.xml` from the static pages plus
+  every **published** article (`/userarticle/<slug>`) and video
+  (`/uservideo/<slug>`) — the same slug URLs the canonical tags use. If the API
+  is unreachable the build still succeeds with the static pages only.
+- `public/robots.txt` blocks dashboards, checkout and auth pages.
+- `scripts/seo.test.mjs` checks the sitemap, routes, canonicals and robots.txt
+  agree with each other.
 
-## Christmas & New Year decorations
-`src/components/festive/` adds falling snow, twinkling lights under the header and a holiday greeting
-with a scam-safety tip. They switch on by themselves from **1 December to 6 January** and off again after,
-so there's nothing to remember each year. Outside that window the code isn't even downloaded.
-- Visitors can turn the snow off (round ❄ button, or "Snow off" in the banner on phones); the choice is remembered.
-- No snow for people who've turned off animations on their device; nothing shows when printing.
-- **Preview any time:** add `?festive=on` to a page address (`?festive=off` to hide it again).
-- **Force it:** set `VITE_FESTIVE=on` or `off` in Vercel and redeploy.
-- The greeting says "Merry Christmas" until 26 December, then "Happy New Year". Edit the wording in `Festive.jsx`.
+## Deploying
+
+Vercel builds on every push to `main` (`npm run build`, output `dist/`,
+`vercel.json` rewrites all paths to `index.html`). GitHub Actions runs the tests
+and a production build on every push and pull request (`.github/workflows/ci.yml`).
+
+**Rolling back:** Vercel → Project → Deployments → pick the last good
+deployment → *Promote to Production* (instant, no rebuild). If the backend was
+rolled back too, make sure the two versions match — see the backend's
+`docs/OPERATIONS.md`.
+
+## Android
+
+`android/` is the Capacitor project (`capacitor.config.json`, app id
+`app.fixerng`). After a web build: `npx cap sync android`, then open
+`android/` in Android Studio.
