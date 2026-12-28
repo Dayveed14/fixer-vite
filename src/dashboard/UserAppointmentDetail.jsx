@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { callPath } from "../api/video.api";
 import api from "../api/client";
-import { bookingLabel, formatBookingDate, visitAddress } from "../utils/bookingTypes";
+import { bookingLabel, cancelWarning, formatBookingDate, visitAddress } from "../utils/bookingTypes";
 import { naira } from "../utils/shipmentStatus";
 import "./TechnicianShared.css";
 import "./UserAppointmentDetail.css";
@@ -69,7 +69,7 @@ const UserAppointmentDetail = () => {
   }, [id]);
 
   const handleCancel = async () => {
-    if (!window.confirm("Cancel this appointment?")) return;
+    if (!window.confirm(cancelWarning(booking))) return;
 
     setCancelling(true);
 

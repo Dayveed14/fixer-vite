@@ -10,7 +10,7 @@ import { getDispatchZones } from "../api/shipments.api";
 import { initializePayment as initializeServerPayment } from "../api/payments.api";
 import { createBooking, getBookingSlots } from "../api/bookings.api";
 import { naira } from "../utils/shipmentStatus";
-import { formatBookingDate } from "../utils/bookingTypes";
+import { formatBookingDate, VISIT_REFUND_RULE } from "../utils/bookingTypes";
 import { addDays, firstBookableDate, formatSlot, hoursLabel, MAX_DAYS_AHEAD, nowInBusinessTz } from "../utils/schedule";
 import useOpenSlots from "../utils/useOpenSlots";
 
@@ -423,7 +423,8 @@ export default function BookService() {
               </ul>
               {service.note && <p className="bookcall__payment-note">{service.note}</p>}
               <p className="bookcall__payment-note">
-                To move or cancel, <Link to="/contact">contact us</Link> as early as you can.
+                {isVisit && `${VISIT_REFUND_RULE} `}
+                To change the time, <Link to="/contact">contact us</Link> as early as you can.
               </p>
               {errorBox}
               <div className="bookcall__form-actions">

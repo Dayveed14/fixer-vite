@@ -137,8 +137,8 @@ function AssignTechnicianModal({ shipment, technicians, onClose, onAssigned }) {
       <form className="shp-modal" role="dialog" aria-modal="true" aria-labelledby="assign-title" onSubmit={submit}>
         <h2 id="assign-title">Start repair — {shipment.reference}</h2>
         <p>
-          The technician gets it in their Repairs list and marks it repaired when done. You can then
-          move it to quality check.
+          It appears in their jobs list, or in My Jobs if you choose yourself. Once it's marked repaired
+          there, you can move it to quality check.
         </p>
         <div className="shp-field">
           <label htmlFor="assign-tech">Technician</label>

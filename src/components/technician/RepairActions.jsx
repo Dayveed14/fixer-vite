@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { getStoredUser } from "../../api/client";
 import { reportRepair } from "../../api/technician.api";
 
 /**
@@ -17,7 +19,8 @@ export default function RepairActions({ repair, onChanged }) {
   if (repair.repair_outcome) {
     return (
       <span className="cell-sub">
-        {repair.repair_outcome === "repaired" ? "Marked repaired" : "Marked can't repair"} — waiting on the admin
+        {repair.repair_outcome === "repaired" ? "Marked repaired" : "Marked can't repair"} —{" "}
+        {getStoredUser()?.role === "admin" ? <Link to="/adminshipments">continue in Shipments</Link> : "waiting on the admin"}
       </span>
     );
   }

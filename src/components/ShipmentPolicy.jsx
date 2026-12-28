@@ -40,8 +40,8 @@ const SECTIONS = [
     body: `When you book a visit, you pay the labour price and the transport fee for your area upfront. Parts and software licences are extra, and we agree their price with you before fitting anything.\n\nIf we find the device needs a specialist or more time, we can take it away for repair with your permission. There is no pickup fee, and you approve a quote before that repair starts.`,
   },
   {
-    title: "10. Cancellations",
-    body: `To move or cancel a visit or pickup, contact us on WhatsApp or at support@fixerng.app as early as you can. The pickup fee is non-refundable once someone has been assigned to collect your device.\n\nNothing in this policy takes away your rights under Nigerian consumer law.`,
+    title: "10. Cancellations and refunds",
+    body: `Visits: cancel from your appointments page, or contact us on WhatsApp or at support@fixerng.app. If you cancel by the day before, we refund everything you paid. If you cancel on the day, before your visit time, we keep the transport fee and refund the labour. If we have to cancel, we refund everything.\n\nPickups: contact us as early as you can. The pickup fee is non-refundable once someone has been assigned to collect your device.\n\nNothing in this policy takes away your rights under Nigerian consumer law.`,
   },
 ];
 

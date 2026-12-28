@@ -20,7 +20,10 @@ const STATES = [
   { key: "all", label: "Everything" },
 ];
 
-export default function TechnicianJobs() {
+export default function TechnicianJobs({
+  title = "Assigned jobs",
+  intro = "Everything assigned to you: calls, visits, repairs and other tickets.",
+}) {
   const { jobs, loading, errors, reload } = useTechnicianJobs();
   const [kind, setKind] = useState("all");
   const [state, setState] = useState("active");
@@ -46,8 +49,8 @@ export default function TechnicianJobs() {
     <div className="tech-page">
       <div className="tech-page-header">
         <div>
-          <h1>Assigned jobs</h1>
-          <p>Everything assigned to you: booked calls, mail-in repairs and other tickets.</p>
+          <h1>{title}</h1>
+          <p>{intro}</p>
         </div>
       </div>
 

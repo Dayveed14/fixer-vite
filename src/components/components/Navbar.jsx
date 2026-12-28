@@ -306,7 +306,7 @@
 
           <div className="navbar__drawer-footer">
              <Link to="/about">About</Link>
-        <Link to="/">Articles</Link>
+        <Link to="/blog">Articles</Link>
         <Link to="/privacy">Terms</Link>
           </div>
         </div>
@@ -326,10 +326,10 @@
           ✕
         </button>
 
-        <h2>How TechAssist Works</h2>
+        <h2>How Fixer works</h2>
 
         <p className="how-modal-subtitle">
-          Getting professional computer support has never been easier.
+          Laptop, computer and phone help in Abuja and online.
         </p>
 
         <div className="how-grid">
@@ -339,11 +339,11 @@
               <HiOutlineSparkles />
             </div>
 
-            <h3>AI Diagnosis</h3>
+            <h3>Find out what's wrong</h3>
 
             <p>
-              Describe your computer issue and let our AI suggest
-              possible causes before speaking with a technician.
+              Describe the problem and FixBot, our AI helper, suggests
+              likely causes. Or talk to a technician.
             </p>
           </div>
 
@@ -352,11 +352,11 @@
               <HiOutlineCalendarDays />
             </div>
 
-            <h3>Book Support</h3>
+            <h3>Choose how we help</h3>
 
             <p>
-              Choose a remote or onsite session and select a time
-              that works for you.
+              Remotely, at your home or office in Abuja, or we collect
+              your device. Pick a time that suits you.
             </p>
           </div>
 
@@ -365,11 +365,11 @@
               <HiOutlineWrenchScrewdriver />
             </div>
 
-            <h3>Expert Repair</h3>
+            <h3>Know the price first</h3>
 
             <p>
-              Our technicians diagnose and resolve your
-              issue remotely or in person.
+              See our prices before you book. For devices we collect,
+              you approve a quote before any repair starts.
             </p>
           </div>
 
@@ -378,11 +378,11 @@
               <HiOutlineClipboardDocumentCheck />
             </div>
 
-            <h3>Track Everything</h3>
+            <h3>Follow it online</h3>
 
             <p>
-              Follow repair progress, chat with technicians,
-              manage appointments, and download invoices.
+              See your bookings and each step of your repair in your
+              Fixer account.
             </p>
           </div>
 
@@ -402,22 +402,17 @@
                 }
               }}
           >
-            Run AI Diagnosis
+            Try FixBot
           </button>
 
           <button
             className="navbar__drawer-btn"
             onClick={() => {
               setShowHowModal(false);
-
-              if (user) {
-                navigate("/book");
-              } else {
-                setShowLoginModal(true);
-              }
+              navigate("/services");
             }}
           >
-            Book Support
+            See services and prices
           </button>
 
         </div>
@@ -438,8 +433,8 @@
               <h2>Login Required</h2>
               <p>
                 You need to be signed in before booking a support session.
-                Logging in lets you manage appointments, chat with technicians,
-                and track repairs from your dashboard.
+                Logging in lets you manage appointments and track repairs from
+                your dashboard.
               </p>
               <div className="login-required-buttons">
                 <button

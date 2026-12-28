@@ -1,12 +1,11 @@
-import TechnicianAppointments from "./TechnicianAppointments";
-import TechnicianRepairs from "./TechnicianRepairs";
+import TechnicianJobs from "./TechnicianJobs";
 
-/** Jobs the admin has assigned to themselves, with the technician tools. */
+/** Jobs the admin has assigned to themselves, in one list. */
 export default function AdminMyJobs() {
   return (
-    <>
-      <TechnicianAppointments />
-      <TechnicianRepairs />
-    </>
+    <TechnicianJobs
+      title="My jobs"
+      intro="Everything you've assigned to yourself: calls, visits, repairs and tickets."
+    />
   );
 }
