@@ -3,6 +3,7 @@ import api from "../api/client";
 import "./css/StaticPage.css";
 import Navbar from "./components/Navbar";
 import SEO from "./SEO";
+import { HOURS_SUMMARY } from "../utils/schedule";
 
 
 const CHANNELS = [
@@ -23,7 +24,7 @@ const CHANNELS = [
   {
     icon: "📞",
     title: "Call us",
-    desc: "Available Mon – Fri, 8am – 6pm",
+    desc: HOURS_SUMMARY,
     value: "+234 800 000 0000",
     href: "tel:+2348000000000",
   },

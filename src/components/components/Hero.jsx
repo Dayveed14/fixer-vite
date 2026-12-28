@@ -758,12 +758,11 @@ export default function Hero() {
       <div className="bench__stage">
         <div className="bench__copy">
           <h1 id="bench-title" className="bench__title">
-            Broken device? Bring it to the bench.
+            Broken device? Let's get it fixed.
           </h1>
           <p className="bench__lede">
             Tell FixBot what's wrong and get a likely cause in minutes. Then talk to a
-            technician, or we'll collect it anywhere in Abuja, fix it at our Wuse workshop
-            and bring it back.
+            technician, or we'll collect it from you in Abuja, repair it and bring it back.
           </p>
 
           <fieldset className="bench__symptoms">
@@ -841,7 +840,7 @@ export default function Hero() {
         <Link to="/book" className="bench__route">
           <strong>Talk to a technician</strong>
           <span>
-            Voice, video or remote session, 8am to 10pm
+            Voice, video or remote session, 7 days a week
             {prices.call ? ` · from ${naira(prices.call)}` : ""}
           </span>
         </Link>

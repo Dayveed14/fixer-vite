@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import BookCall from "./BookCall";
@@ -10,6 +10,7 @@ vi.mock("react-paystack", () => ({
 vi.mock("../api/payments.api", () => ({ initializePayment: vi.fn() }));
 vi.mock("../api/bookings.api", () => ({
   createBooking: vi.fn(),
+  getBookingSlots: vi.fn(),
   getSupportTypes: vi.fn().mockResolvedValue([
     { id: "voice", title: "Voice Call", amount: 5000 },
     { id: "video", title: "Video Call", amount: 7000 },
@@ -17,7 +18,7 @@ vi.mock("../api/bookings.api", () => ({
   ]),
 }));
 import { initializePayment } from "../api/payments.api";
-import { createBooking } from "../api/bookings.api";
+import { createBooking, getBookingSlots } from "../api/bookings.api";
 
 // 9:00 PM in Abuja on Mon 2 Nov 2026 (UTC+1).
 const NINE_PM_ABUJA = new Date("2026-11-02T20:00:00Z");
@@ -43,6 +44,7 @@ describe("BookCall time rules", () => {
     );
     initializePayment.mockReset();
     createBooking.mockReset();
+    getBookingSlots.mockReset().mockRejectedValue(new Error("offline")); // working-hours fallback
   });
 
   afterEach(() => {
@@ -56,15 +58,49 @@ describe("BookCall time rules", () => {
     expect(dayButton(3)).not.toBeDisabled(); // tomorrow
   });
 
-  it("tomorrow offers 8:00 AM to 9:30 PM only", async () => {
+  it("tomorrow offers 9:00 AM to 4:30 PM only", async () => {
     const user = userEvent.setup();
     renderBookCall();
     await user.click(dayButton(3));
 
-    expect(screen.getByRole("button", { name: "8:00 AM" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "9:30 PM" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "10:00 PM" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "7:30 AM" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "9:00 AM" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "4:30 PM" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "5:00 PM" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "8:30 AM" })).not.toBeInTheDocument();
+    expect(screen.getByText(/9:00 AM – 5:00 PM, Abuja time/)).toBeInTheDocument();
+  });
+
+  it("hides times other customers have taken", async () => {
+    getBookingSlots.mockResolvedValue({ available: ["09:00", "11:00"] });
+    const user = userEvent.setup();
+    renderBookCall();
+    await user.click(dayButton(3));
+    expect(await screen.findByRole("button", { name: "11:00 AM" })).toBeInTheDocument();
+    expect(getBookingSlots).toHaveBeenCalledWith("2026-11-03");
+    expect(screen.queryByRole("button", { name: "10:00 AM" })).not.toBeInTheDocument();
+  });
+
+  it("if the time is taken at the last moment, goes back to the times with the reason", async () => {
+    getBookingSlots
+      .mockResolvedValueOnce({ available: ["09:00", "11:00"] })
+      .mockResolvedValue({ available: ["11:00"] });
+    initializePayment.mockRejectedValueOnce(
+      Object.assign(new Error("Someone has just taken that time."), { code: "SLOT_TAKEN" }),
+    );
+    const user = userEvent.setup();
+    renderBookCall();
+    await user.click(dayButton(3));
+    await user.click(await screen.findByRole("button", { name: "9:00 AM" }));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByText("Voice Call"));
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: /pay ₦5,000/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/just taken that time/);
+    expect(await screen.findByRole("button", { name: "11:00 AM" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "9:00 AM" })).not.toBeInTheDocument());
+    expect(createBooking).not.toHaveBeenCalled();
   });
 
   it("only offers later times earlier in the day", async () => {
@@ -72,8 +108,8 @@ describe("BookCall time rules", () => {
     const user = userEvent.setup();
     renderBookCall();
     await user.click(dayButton(2));
+    expect(await screen.findByRole("button", { name: "3:30 PM" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "3:00 PM" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "3:30 PM" })).toBeInTheDocument();
   });
 
   it("initialises the payment on the server, pays with that reference, then confirms the booking", async () => {
@@ -90,7 +126,7 @@ describe("BookCall time rules", () => {
     renderBookCall();
 
     await user.click(dayButton(3));
-    await user.click(screen.getByRole("button", { name: "10:00 AM" }));
+    await user.click(await screen.findByRole("button", { name: "10:00 AM" }));
     await user.click(screen.getByRole("button", { name: /continue/i }));
     // Name/email prefilled from the session
     await user.click(screen.getByRole("button", { name: /continue/i }));
@@ -133,7 +169,7 @@ describe("BookCall time rules", () => {
     const user = userEvent.setup();
     renderBookCall();
     await user.click(dayButton(3));
-    await user.click(screen.getByRole("button", { name: "9:00 AM" }));
+    await user.click(await screen.findByRole("button", { name: "9:00 AM" }));
     await user.click(screen.getByRole("button", { name: /continue/i }));
     await user.click(screen.getByRole("button", { name: /continue/i }));
     await user.click(screen.getByText("Voice Call"));
@@ -155,7 +191,7 @@ describe("BookCall time rules", () => {
     const user = userEvent.setup();
     renderBookCall();
     await user.click(dayButton(3));
-    await user.click(screen.getByRole("button", { name: "9:00 AM" }));
+    await user.click(await screen.findByRole("button", { name: "9:00 AM" }));
     await user.click(screen.getByRole("button", { name: /continue/i }));
     await user.click(screen.getByRole("button", { name: /continue/i }));
     await user.click(screen.getByText("Voice Call"));

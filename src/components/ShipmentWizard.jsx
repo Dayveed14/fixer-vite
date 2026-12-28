@@ -5,16 +5,18 @@ import "./css/Shipment.css";
 import Navbar from "./components/Navbar";
 import { getStoredUser } from "../api/client";
 import { initializePayment as initializeServerPayment } from "../api/payments.api";
-import { createShipment, getDispatchZones } from "../api/shipments.api";
+import { createShipment, getDispatchZones, getPickupSlots } from "../api/shipments.api";
 import {
   addDays,
   availableSlots,
   firstBookableDate,
   formatSlot,
+  HOURS_SUMMARY,
   MAX_DAYS_AHEAD,
   nowInBusinessTz,
   parseTime,
 } from "../utils/schedule";
+import useOpenSlots from "../utils/useOpenSlots";
 
 const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY;
 
@@ -125,10 +127,11 @@ export default function ShipmentWizard({ showNavbar = false }) {
   const todayAbuja = nowInBusinessTz(now).date;
   const minDate = firstBookableDate("pickup", now) || todayAbuja;
   const maxDate = addDays(todayAbuja, MAX_DAYS_AHEAD);
-  const pickupSlots = useMemo(
-    () => (form.pickupDate ? availableSlots(form.pickupDate, "pickup", now) : []),
-    [form.pickupDate, now],
-  );
+  const {
+    slots: pickupSlots,
+    loading: loadingSlots,
+    refresh: refreshSlots,
+  } = useOpenSlots(form.pickupDate, "pickup", getPickupSlots, now);
 
   // Drop a chosen time that's no longer available (time moved on, or
   // the date changed).
@@ -146,6 +149,7 @@ export default function ShipmentWizard({ showNavbar = false }) {
 
   const handleNext = () => {
     if (validateStep(currentStep)) {
+      setSubmitError(null);
       setDirection("next");
       setCurrentStep((prev) => prev + 1);
     }
@@ -259,6 +263,12 @@ export default function ShipmentWizard({ showNavbar = false }) {
     } catch (err) {
       setPaying(false);
       setSubmitError(err.message);
+      if (err.code === "SLOT_TAKEN") {
+        setForm((f) => ({ ...f, pickupTime: "" }));
+        refreshSlots();
+        setDirection("back");
+        setCurrentStep(2);
+      }
       return;
     }
 
@@ -296,8 +306,8 @@ export default function ShipmentWizard({ showNavbar = false }) {
           <div className="shipment__left">
             <h1 className="shipment__title">Book a Device Pickup</h1>
             <p className="shipment__sub">
-              Can't make it to our lab? Complete our quick multi-step wizard to
-              arrange a secure courier collection right from your doorstep.
+              Tell us what's wrong and where you are. We'll collect your device
+              from your home or office in Abuja and bring it back when it's done.
             </p>
 
             {/* Vertical Multi-Step Progress Tracker */}
@@ -497,8 +507,8 @@ export default function ShipmentWizard({ showNavbar = false }) {
                   )}
                   <p className="shipment__hint">
                     {selectedZone
-                      ? `Pickup fee from ${selectedZone.name} to our Wuse workshop: ${naira(selectedZone.fee)}`
-                      : "Fees depend on distance from our workshop in Wuse. We currently pick up within Abuja only."}
+                      ? `Pickup fee for ${selectedZone.name}: ${naira(selectedZone.fee)}`
+                      : "The fee depends on how far your area is. We currently pick up within Abuja only."}
                   </p>
                 </div>
 
@@ -530,9 +540,14 @@ export default function ShipmentWizard({ showNavbar = false }) {
             {currentStep === 2 && (
               <>
                 <p className="shipment__form-heading">
-                  Step 2: When should our courier arrive?
+                  Step 2: When should we collect it?
                 </p>
-                <div className="shipment__section-label">Timing Framework</div>
+                {submitError && (
+                  <p className="shipment__error" role="alert">
+                    {submitError}
+                  </p>
+                )}
+                <div className="shipment__section-label">Pickup time</div>
 
                 <div className="shipment__row">
                   <div className="shipment__field">
@@ -565,7 +580,9 @@ export default function ShipmentWizard({ showNavbar = false }) {
                       <option value="">
                         {!form.pickupDate
                           ? "Choose a date first"
-                          : pickupSlots.length
+                          : loadingSlots
+                            ? "Checking times…"
+                            : pickupSlots.length
                             ? "Choose a time window"
                             : "No windows left this day"}
                       </option>
@@ -579,9 +596,8 @@ export default function ShipmentWizard({ showNavbar = false }) {
                 </div>
 
                 <p className="shipment__hint">
-                  Pickups run 8:00 AM – 10:00 PM (Abuja time) and need at
-                  least 2 hours' notice. Later today not available? Pick
-                  tomorrow.
+                  We collect {HOURS_SUMMARY} (Abuja time), with at least 2
+                  hours' notice. No time that suits you? Try another day.
                 </p>
 
                 <div className="shipment__actions wizard-split-tray">
@@ -625,7 +641,7 @@ export default function ShipmentWizard({ showNavbar = false }) {
                   </div>
                   <div className="shipment__summary-row highlight">
                     <span className="shipment__summary-label">
-                      Pickup Fee ({selectedZone?.name} → Wuse):
+                      Pickup Fee ({selectedZone?.name}):
                     </span>
                     <span className="shipment__summary-val">
                       {pickupFee}
@@ -636,7 +652,7 @@ export default function ShipmentWizard({ showNavbar = false }) {
                 <div className="shipment__perks-panel">
                   <h4 className="shipment__label">What's Included</h4>
                   <ul>
-                    <li>✓ Courier Pickup</li>
+                    <li>✓ Collection from your address</li>
                     <li>✓ Initial Inspection</li>
                     <li>✓ Repair Quotation</li>
                   </ul>

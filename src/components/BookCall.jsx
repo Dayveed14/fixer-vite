@@ -1,19 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePaystackPayment } from "react-paystack";
 import "./css/BookCall.css";
 import { getStoredUser } from "../api/client";
 import { initializePayment as initializeServerPayment } from "../api/payments.api";
-import { createBooking, getSupportTypes } from "../api/bookings.api";
+import { createBooking, getBookingSlots, getSupportTypes } from "../api/bookings.api";
 import { callPath } from "../api/video.api";
 import {
   availableSlots,
   formatSlot,
+  hoursLabel,
   isDateBookable,
   nowInBusinessTz,
   parseTime,
   toDateString,
 } from "../utils/schedule";
+import useOpenSlots from "../utils/useOpenSlots";
 
 const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY;
 
@@ -138,13 +140,14 @@ export default function BookCall() {
 
   const dateString = selectedDate ? toDateString(year, month, selectedDate) : null;
 
-  const slots = useMemo(
-    () => (dateString ? availableSlots(dateString, "booking", now) : []),
-    [dateString, now],
-  );
+  const {
+    slots,
+    loading: loadingSlots,
+    refresh: refreshSlots,
+  } = useOpenSlots(dateString, "booking", getBookingSlots, now);
 
-  // If the chosen time slips into the past while the customer is on
-  // this step, drop it so they can't continue with it.
+  // If the chosen time slips into the past, or someone takes it, while
+  // the customer is on this step, drop it so they can't continue with it.
   useEffect(() => {
     if (step === 1 && selectedTime && !slots.includes(selectedTime)) {
       setSelectedTime(null);
@@ -175,7 +178,7 @@ export default function BookCall() {
   const firstDay = getFirstDay(year, month);
 
   // A day is unavailable if it's past, too far ahead, or (today) has no
-  // slots left — e.g. after 9 PM.
+  // slots left — e.g. in the evening.
   const isUnavailable = (day) =>
     !isDateBookable(toDateString(year, month, day), "booking", now);
 
@@ -265,6 +268,11 @@ export default function BookCall() {
     } catch (err) {
       setPaying(false);
       setSubmitError(err.message);
+      if (err.code === "SLOT_TAKEN") {
+        setSelectedTime(null);
+        refreshSlots();
+        setStep(1);
+      }
       return;
     }
 
@@ -453,7 +461,7 @@ export default function BookCall() {
           </div>
         )}
 
-        {/* STEP 1 — Calendar + Time (8am - 10pm Working Hours) */}
+        {/* STEP 1 — Calendar + Time (working hours, minus taken times) */}
         {step === 1 && (
           <div className="bookcall__body">
             <div className="bookcall__calendar-wrap">
@@ -525,10 +533,16 @@ export default function BookCall() {
             <div className="bookcall__time-wrap">
               <h3 className="bookcall__time-title">
                 {selectedDate
-                  ? "Available times (8:00 AM – 10:00 PM, Abuja time)"
+                  ? `Available times (${hoursLabel(dateString)}, Abuja time)`
                   : "Select a date to see available times"}
               </h3>
-              {selectedDate && slots.length === 0 && (
+              {submitError && (
+                <p className="bookcall__error" role="alert">
+                  {submitError}
+                </p>
+              )}
+              {loadingSlots && <p className="bookcall__no-slots">Checking times…</p>}
+              {selectedDate && !loadingSlots && slots.length === 0 && (
                 <p className="bookcall__no-slots">
                   No times left on this day. Please choose another date.
                 </p>

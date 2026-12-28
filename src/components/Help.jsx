@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./css/StaticPage.css";
 import Navbar from "./components/Navbar";
 import SEO from "./SEO";
+import { HOURS_SUMMARY } from "../utils/schedule";
 
 const TOPICS = [
   {
@@ -30,7 +31,7 @@ const TOPICS = [
     articles: [
       "How do I submit a shipment request?",
       "How long will my repair take?",
-      "How is my device packaged and insured?",
+      "How is my device looked after?",
       "What if my device isn't fixed after return?",
     ],
   },
@@ -142,7 +143,7 @@ export default function Help() {
           {/* Still stuck CTA */}
           <div className="help-cta">
             <h2>Still need help?</h2>
-            <p>Our support team is available Monday to Friday, 8am – 6pm.</p>
+            <p>Our support team is available {HOURS_SUMMARY}.</p>
             <div className="help-cta__buttons">
               <a href="/contact" className="help-cta__btn help-cta__btn--primary">Contact us</a>
               <a href="#" className="help-cta__btn">Start live chat</a>

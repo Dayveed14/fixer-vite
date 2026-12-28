@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import ShipmentWizard from "./ShipmentWizard";
@@ -16,12 +16,12 @@ vi.mock("../api/payments.api", () => ({ initializePayment: vi.fn() }));
 vi.mock("../api/shipments.api", () => ({
   getDispatchZones: vi.fn(),
   createShipment: vi.fn(),
+  getPickupSlots: vi.fn(),
 }));
 import { initializePayment } from "../api/payments.api";
-import { getDispatchZones, createShipment } from "../api/shipments.api";
+import { getDispatchZones, createShipment, getPickupSlots } from "../api/shipments.api";
 
 const ZONES = {
-  office: "Wuse, Abuja",
   zones: [
     { id: "garki", name: "Garki (Areas 1–11)", group: "City centre", distanceKm: 5, fee: 2000 },
     { id: "lugbe", name: "Lugbe", group: "Satellite towns", distanceKm: 18, fee: 4000 },
@@ -57,6 +57,7 @@ describe("Shipment wizard — Abuja zone pricing", () => {
     getDispatchZones.mockResolvedValue(ZONES);
     initializePayment.mockReset();
     createShipment.mockReset();
+    getPickupSlots.mockReset().mockRejectedValue(new Error("offline")); // working-hours fallback
     paystackSpy.mockReset();
   });
 
@@ -73,7 +74,7 @@ describe("Shipment wizard — Abuja zone pricing", () => {
     const user = userEvent.setup();
     renderWizard();
     await user.selectOptions(await screen.findByLabelText(/pickup area/i), "lugbe");
-    expect(screen.getByText(/from Lugbe to our Wuse workshop: ₦4,000/)).toBeInTheDocument();
+    expect(screen.getByText(/Pickup fee for Lugbe: ₦4,000/)).toBeInTheDocument();
   });
 
   it("offers only pickup windows at least 2 hours away today", async () => {
@@ -86,11 +87,36 @@ describe("Shipment wizard — Abuja zone pricing", () => {
     expect(dateInput.min).toBe("2026-11-02");
     await user.type(dateInput, "2026-11-02");
 
+    await screen.findByRole("option", { name: "12:00 PM – 1:00 PM" });
     const timeSelect = screen.getByRole("combobox");
     const options = Array.from(timeSelect.querySelectorAll("option")).map((o) => o.textContent);
     expect(options).not.toContain("11:30 AM – 12:30 PM");
     expect(options).toContain("12:00 PM – 1:00 PM");
-    expect(options.at(-1)).toBe("9:00 PM – 10:00 PM");
+    expect(options.at(-1)).toBe("4:00 PM – 5:00 PM");
+  });
+
+  it("if the time is taken at the last moment, goes back to the times with the reason", async () => {
+    getPickupSlots.mockResolvedValueOnce({ available: ["09:00", "13:00"] }).mockResolvedValue({ available: ["13:00"] });
+    initializePayment.mockRejectedValueOnce(
+      Object.assign(new Error("Someone has just taken that time."), { code: "SLOT_TAKEN" }),
+    );
+    const user = userEvent.setup();
+    renderWizard();
+    await fillStepOne(user, "kubwa");
+    await user.click(screen.getByRole("button", { name: /next: schedule pickup/i }));
+    await user.type(document.querySelector('input[type="date"]'), "2026-11-03");
+    await screen.findByRole("option", { name: "9:00 AM – 10:00 AM" });
+    expect(screen.queryByRole("option", { name: "10:00 AM – 11:00 AM" })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByRole("combobox"), "09:00");
+    await user.click(screen.getByRole("button", { name: /review summary/i }));
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: /proceed to payment/i }));
+    await user.click(screen.getByRole("button", { name: /pay ₦4,500 with paystack/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/just taken that time/);
+    await waitFor(() => expect(screen.queryByRole("option", { name: "9:00 AM – 10:00 AM" })).not.toBeInTheDocument());
+    expect(screen.getByRole("option", { name: "1:00 PM – 2:00 PM" })).toBeInTheDocument();
+    expect(createShipment).not.toHaveBeenCalled();
   });
 
   it("charges the zone fee the server returns and creates the pickup", async () => {
@@ -108,6 +134,7 @@ describe("Shipment wizard — Abuja zone pricing", () => {
     await fillStepOne(user, "kubwa");
     await user.click(screen.getByRole("button", { name: /next: schedule pickup/i }));
     await user.type(document.querySelector('input[type="date"]'), "2026-11-03");
+    await screen.findByRole("option", { name: "9:00 AM – 10:00 AM" });
     await user.selectOptions(screen.getByRole("combobox"), "09:00");
     await user.click(screen.getByRole("button", { name: /review summary/i }));
 
@@ -140,6 +167,7 @@ describe("Shipment wizard — Abuja zone pricing", () => {
     await fillStepOne(user, "garki");
     await user.click(screen.getByRole("button", { name: /next: schedule pickup/i }));
     await user.type(document.querySelector('input[type="date"]'), "2026-11-03");
+    await screen.findByRole("option", { name: "9:00 AM – 10:00 AM" });
     await user.selectOptions(screen.getByRole("combobox"), "09:00");
     await user.click(screen.getByRole("button", { name: /review summary/i }));
     await user.click(screen.getByRole("checkbox"));
