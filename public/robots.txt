@@ -3,7 +3,6 @@ Allow: /
 Allow: /about
 Allow: /blog
 Allow: /contact
-Allow: /community
 Allow: /shipment-policy
 Allow: /help
 Allow: /privacy

@@ -30,8 +30,8 @@ export default function About() {
         <div className="about__left">
           <h2 className="about__eyebrow">What We're Good At</h2>
           <p className="about__title">
-            We combine professional-grade repair expertise with an open DIY community —
-            no one else does this.
+            Fix it yourself with our guides, get help from a technician, or let us
+            collect it and repair it for you.
           </p>
           <p className="about__body">
              Our mission is to empower users with clear,

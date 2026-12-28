@@ -83,7 +83,7 @@ const Register = () => {
 
             <p>
               Create an account to access remote computer support, schedule
-              repairs, track your devices, and connect with certified
+              repairs, track your devices, and connect with
               technicians from anywhere.
             </p>
 

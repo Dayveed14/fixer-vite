@@ -220,7 +220,7 @@ const [activities, setActivities] = useState([]);
           <h1>Welcome Back, {user?.first_name} 👋</h1>
           <p>
             Manage your support tickets, monitor repairs and request assistance
-            from our certified technicians.
+            from our technicians.
           </p>
         </div>
         <button onClick={() => navigate("/registerdevice")}>

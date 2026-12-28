@@ -202,7 +202,6 @@
       <div className="navbar__dropdown-footer">
         <Link to="/about">About</Link>
         <Link to="/blog">Articles</Link>
-        <Link to="/community">Community</Link>
         <Link to="/privacy">Terms</Link>
       </div>
     </div>
@@ -308,7 +307,6 @@
           <div className="navbar__drawer-footer">
              <Link to="/about">About</Link>
         <Link to="/">Articles</Link>
-        <Link to="/community">Community</Link>
         <Link to="/privacy">Terms</Link>
           </div>
         </div>
@@ -370,7 +368,7 @@
             <h3>Expert Repair</h3>
 
             <p>
-              Our certified technicians diagnose and resolve your
+              Our technicians diagnose and resolve your
               issue remotely or in person.
             </p>
           </div>

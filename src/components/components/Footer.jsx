@@ -9,7 +9,6 @@ const FOOTER_LINKS = {
     { name: "Contact Us", path: "/contact" },
   ],
   Features: [
-    { name: "Community", path: "/community" },
     { name: "Shipment Policy", path: "/shipment-policy" },
   ],
   Support: [

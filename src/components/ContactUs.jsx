@@ -4,6 +4,7 @@ import "./css/StaticPage.css";
 import Navbar from "./components/Navbar";
 import SEO from "./SEO";
 import { HOURS_SUMMARY } from "../utils/schedule";
+import { PHONE_DISPLAY, PHONE_HREF, SUPPORT_EMAIL, WHATSAPP_HREF } from "../config/contact";
 
 
 const CHANNELS = [
@@ -11,22 +12,22 @@ const CHANNELS = [
     icon: "📧",
     title: "Email us",
     desc: "For general enquiries and support",
-    value: "support@fixerng.app",
-    href: "mailto:support@fixerng.app",
+    value: SUPPORT_EMAIL,
+    href: `mailto:${SUPPORT_EMAIL}`,
   },
   {
     icon: "💬",
-    title: "Live chat",
-    desc: "Chat with our team in real time",
-    value: "Start a chat",
-    href: "#",
+    title: "WhatsApp",
+    desc: "Send your device model and what's wrong",
+    value: PHONE_DISPLAY,
+    href: WHATSAPP_HREF,
   },
   {
     icon: "📞",
     title: "Call us",
     desc: HOURS_SUMMARY,
-    value: "+234 800 000 0000",
-    href: "tel:+2348000000000",
+    value: PHONE_DISPLAY,
+    href: PHONE_HREF,
   },
 ];
 
@@ -64,7 +65,7 @@ export default function ContactUs() {
     <div className="static-page">
       <SEO
         title="Contact Fixer"
-        description="Get in touch with the Fixer team by email, live chat, or phone for support, partnership enquiries, or general questions."
+        description="Get in touch with the Fixer team by email, WhatsApp or phone for support, partnership enquiries, or general questions."
         path="/contact"
       />
       <Navbar />

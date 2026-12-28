@@ -8,10 +8,16 @@ const TEAM = [
 ];
 
 const VALUES = [
-  { icon: "🔧", title: "Expertise First", desc: "Every guide and recommendation is verified by certified technicians with real hands-on experience." },
-  { icon: "🤝", title: "Community Driven", desc: "We believe in the power of shared knowledge. Our community grows stronger with every fix." },
-  { icon: "🔍", title: "Radical Transparency", desc: "No hidden fees, no vague estimates. You always know what's happening with your device." },
-  { icon: "♻️", title: "Sustainability", desc: "Repairing devices instead of replacing them reduces e-waste and is better for the planet." },
+  { icon: "💬", title: "Plain answers", desc: "We tell you what's wrong and what your options are, without the jargon." },
+  { icon: "🔍", title: "You approve the price first", desc: "For devices we collect, you see the diagnosis and the full quote before any repair starts." },
+  { icon: "🏠", title: "No trip to a shop", desc: "We help remotely where we can, and collect your device in Abuja when we need to work on it." },
+  { icon: "♻️", title: "Repair before replace", desc: "Fixing a device usually costs less than buying another, and it keeps e-waste down." },
+];
+
+const WAYS = [
+  { v: "Yourself", l: "Free guides, videos and a FixBot diagnosis" },
+  { v: "With us", l: "A voice, video or remote support session" },
+  { v: "By us", l: "We collect it, repair it and bring it back" },
 ];
 
 export default function AboutFixer() {
@@ -19,7 +25,7 @@ export default function AboutFixer() {
     <div className="static-page">
       <SEO
         title="About Fixer"
-        description="Fixer is on a mission to make device repair accessible to everyone — combining expert technicians, a DIY community, and smart diagnostic tools."
+        description="Fixer is on a mission to make device repair accessible to everyone — with free guides, remote support, and device pickup and repair in Abuja."
         path="/about"
       />
 <Navbar />
@@ -29,7 +35,7 @@ export default function AboutFixer() {
         <h1 className="static-hero__title">We're on a mission to make device repair accessible to everyone</h1>
          <p className="static-hero__sub">
           Fixer was built because getting your gadget repaired shouldn't be expensive, confusing, or stressful.
-          We combine expert technicians, a DIY community, and smart AI tools — so you always have a path forward.
+          Fix it yourself with our guides, get help from a technician online, or have us collect it in Abuja and repair it.
         </p>
       </section>
 
@@ -44,16 +50,12 @@ export default function AboutFixer() {
             </p>
             <p className="static-section__body" style={{ marginTop: 16 }}>
               We set out to build a platform where anyone — from a first-time DIYer to a seasoned technician —
-              could get the help they need.
+              could get the help they need. Today Fixer is run from Abuja by its founder, with specialist repairers
+              brought in for jobs such as motherboard faults.
             </p>
           </div>
-          <div className="static-stats-grid">
-            {[
-              { v: "X", l: "Repairs completed" },
-              { v: "X", l: "DIY articles" },
-              { v: "98%", l: "Satisfaction rate" },
-              { v: "X", l: "Daily active users" },
-            ].map(s => (
+          <div className="static-stats-grid static-stats-grid--ways">
+            {WAYS.map(s => (
               <div className="static-stat" key={s.l}>
                 <span className="static-stat__value">{s.v}</span>
                 <span className="static-stat__label">{s.l}</span>
@@ -82,7 +84,7 @@ export default function AboutFixer() {
       {/* Team */}
       <section className="static-section">
         <div className="static-section__inner">
-          <h2 className="static-section__title static-section__title--center">Meet the team</h2>
+          <h2 className="static-section__title static-section__title--center">Meet the founder</h2>
           <div className="static-team-grid">
             {TEAM.map(t => (
               <div className="static-team-card" key={t.name}>

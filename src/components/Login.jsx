@@ -73,7 +73,7 @@ const Login = () => {
             <img src={logo} alt="Fixer Logo" className="logo" />
             <p>
               Your trusted online computer support platform. Get remote
-              assistance, schedule repairs, and connect with certified
+              assistance, schedule repairs, and connect with
               technicians anytime.
             </p>
 

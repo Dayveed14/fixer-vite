@@ -11,7 +11,6 @@ export const STATIC_ROUTES = [
   { loc: "/about", priority: "0.7" },
   { loc: "/blog", priority: "0.7" },
   { loc: "/contact", priority: "0.5" },
-  { loc: "/community", priority: "0.5" },
   { loc: "/shipment-policy", priority: "0.4" },
   { loc: "/help", priority: "0.4" },
   { loc: "/privacy", priority: "0.2" },

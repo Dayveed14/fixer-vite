@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import "./components/css/App.css";
 import AdminRoutes from "./components/AdminRoutes";
 import UserPrivateRoutes from "./components/UserPrivateRoutes";
@@ -50,7 +50,6 @@ import EditVideo from "./dashboard/EditVideo";
 import AboutFixer from "./components/AboutFixer"
 import Blog from "./components/Blog"
 import ContactUs from "./components/ContactUs"
-import Community from "./components/Community"
 import ShipmentPolicy from "./components/ShipmentPolicy"
 import Help from "./components/Help"
 import PrivacyPolicy from "./components/PrivacyPolicy"
@@ -82,7 +81,8 @@ function App() {
         <Route path="/about"    element={<AboutFixer />} />
         <Route path="/blog"     element={<Blog />} />
         <Route path="/contact"  element={<ContactUs />} />
-        <Route path="/community" element={<Community />} />
+        {/* Community is hidden until it has real discussions (components/Community.jsx). */}
+        <Route path="/community" element={<Navigate to="/" replace />} />
         <Route path="/shipment-policy" element={<ShipmentPolicy />} />
         <Route path="/help"     element={<Help />} />
         <Route path="/privacy"  element={<PrivacyPolicy />} />

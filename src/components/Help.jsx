@@ -3,6 +3,7 @@ import "./css/StaticPage.css";
 import Navbar from "./components/Navbar";
 import SEO from "./SEO";
 import { HOURS_SUMMARY } from "../utils/schedule";
+import { WHATSAPP_HREF } from "../config/contact";
 
 const TOPICS = [
   {
@@ -146,7 +147,7 @@ export default function Help() {
             <p>Our support team is available {HOURS_SUMMARY}.</p>
             <div className="help-cta__buttons">
               <a href="/contact" className="help-cta__btn help-cta__btn--primary">Contact us</a>
-              <a href="#" className="help-cta__btn">Start live chat</a>
+              <a href={WHATSAPP_HREF} className="help-cta__btn">Chat on WhatsApp</a>
             </div>
           </div>
         </div>

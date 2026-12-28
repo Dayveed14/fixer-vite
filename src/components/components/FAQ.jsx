@@ -6,7 +6,6 @@ const FAQS = [
   { q: "Can I talk to a technician during my repair?", a: "Yes! You can book a voice or video call with one of our expert technicians at any time. They'll guide you through the repair process step by step, answer your questions live, and make sure you feel confident every step of the way." },
   { q: "How does the shipment process work?", a: "Simply request a shipment pickup through your dashboard. We'll arrange a courier to collect your device, and our team will diagnose and repair it. You'll receive real-time tracking updates and your device will be returned safely once fixed." },
   { q: "How much does it cost to repair a device?", a: "Costs vary depending on the device type and repair needed. DIY guides are free. Live technician calls are charged per session, and shipment repairs are quoted after diagnosis. You'll always see pricing upfront before committing." },
-  { q: "Is there a community where I can ask questions?", a: "Absolutely! Fixer has an active community forum where users share repair tips, ask questions, and help each other out. You can also find curated answers from our certified technicians." },
   { q: "Can I track my repair status?", a: "Yes. Once your device is received, you'll get live status updates at every stage — diagnosis, repair in progress, quality check, and dispatch. You'll always know exactly where your device is." },
 ];
 
