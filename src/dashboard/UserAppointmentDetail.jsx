@@ -5,15 +5,12 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { callPath } from "../api/video.api";
 import api from "../api/client";
+import { bookingLabel, formatBookingDate, visitAddress } from "../utils/bookingTypes";
+import { naira } from "../utils/shipmentStatus";
 import "./TechnicianShared.css";
 import "./UserAppointmentDetail.css";
 
 
-const SUPPORT_TYPE_LABELS = {
-  voice: "Voice Call",
-  video: "Video Call",
-  remote_desktop: "Remote Support",
-};
 
 function badgeClass(status) {
   switch (status?.toLowerCase()) {
@@ -82,7 +79,7 @@ const UserAppointmentDetail = () => {
       });
       setBooking((prev) => ({ ...prev, status: "cancelled" }));
     } catch (err) {
-      console.error(err);
+      window.alert(`We couldn't cancel this: ${err.message}`);
     } finally {
       setCancelling(false);
     }
@@ -133,15 +130,28 @@ const UserAppointmentDetail = () => {
           <div className="detail-row">
             <span>Type</span>
             <strong>
-              {SUPPORT_TYPE_LABELS[booking.support_type] ||
-                booking.support_type}
+              {bookingLabel(booking)}
             </strong>
           </div>
 
           <div className="detail-row">
             <span>Date</span>
-            <strong>{booking.booking_date}</strong>
+            <strong>{formatBookingDate(booking.booking_date)}</strong>
           </div>
+
+          {booking.support_type === "visit" && (
+            <div className="detail-row">
+              <span>We'll come to</span>
+              <strong>{visitAddress(booking)}</strong>
+            </div>
+          )}
+
+          {booking.support_type === "remote_desktop" && (
+            <div className="detail-row">
+              <span>How it works</span>
+              <strong>We'll email you a link to start the session</strong>
+            </div>
+          )}
 
           {booking.support_type === "video" && (
             <div className="detail-row">
@@ -168,12 +178,12 @@ const UserAppointmentDetail = () => {
 
           <div className="detail-row">
             <span>Time</span>
-            <strong>{booking.booking_time}</strong>
+            <strong>{booking.booking_time?.slice(0, 5)}</strong>
           </div>
 
           <div className="detail-row">
             <span>Duration</span>
-            <strong>{booking.duration} min</strong>
+            <strong>{booking.support_type === "visit" ? "Up to 2 hours" : `${booking.duration} min`}</strong>
           </div>
 
           <div className="detail-row">
@@ -225,8 +235,17 @@ const UserAppointmentDetail = () => {
 
           <div className="detail-row">
             <span>Amount</span>
-            <strong>${Number(booking.amount).toFixed(2)}</strong>
+            <strong>{naira(booking.amount)}</strong>
           </div>
+
+          {booking.support_type === "visit" && (
+            <div className="detail-row">
+              <span>Made up of</span>
+              <strong>
+                {naira(booking.labour_amount)} labour + {naira(booking.transport_fee)} transport
+              </strong>
+            </div>
+          )}
 
           <div className="detail-row">
             <span>Status</span>

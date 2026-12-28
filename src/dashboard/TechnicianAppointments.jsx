@@ -7,7 +7,7 @@ import useTechnicianJobs from "../components/technician/useTechnicianJobs";
 import { appointmentToJob, CALL_TYPES } from "../components/technician/jobs";
 import "./TechnicianShared.css";
 
-const TYPES = [{ key: "all", label: "All calls" }, ...Object.entries(CALL_TYPES).map(([key, t]) => ({ key, label: t.label }))];
+const TYPES = [{ key: "all", label: "All" }, ...Object.entries(CALL_TYPES).map(([key, t]) => ({ key, label: t.label }))];
 
 export default function TechnicianAppointments() {
   const { appointments, loading, errors, reload } = useTechnicianJobs({ repairs: false, tickets: false });
@@ -27,13 +27,13 @@ export default function TechnicianAppointments() {
         <div>
           <h1>Appointments</h1>
           <p>
-            Calls customers booked and the admin assigned to you. Remote support opens MeshCentral,
-            voice calls show the customer's number, video calls open the meeting link.
+            Calls and visits assigned to you. Remote support opens MeshCentral, voice calls show the
+            customer's number, video calls open the call page, and visits show the address.
           </p>
         </div>
       </div>
 
-      <div className="tj-filters" role="group" aria-label="Call type">
+      <div className="tj-filters" role="group" aria-label="Appointment type">
         {TYPES.map((t) => (
           <button key={t.key} className="tj-chip" aria-pressed={type === t.key} onClick={() => setType(t.key)}>
             {t.label}

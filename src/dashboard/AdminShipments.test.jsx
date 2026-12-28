@@ -14,6 +14,7 @@ import { listShipments, getShipment, sendQuote, updateShipmentStatus } from "../
 
 vi.mock("../api/client", () => ({
   default: { get: vi.fn().mockResolvedValue({ data: [{ id: 5, first_name: "Tee", last_name: "Tech" }] }) },
+  getStoredUser: () => ({ id: 1, role: "admin" }),
 }));
 
 const row = (o) => ({

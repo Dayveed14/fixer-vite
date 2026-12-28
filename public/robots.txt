@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Allow: /about
+Allow: /services
 Allow: /blog
 Allow: /contact
 Allow: /shipment-policy
@@ -17,6 +18,7 @@ Disallow: /register
 Disallow: /shipment
 Disallow: /dashboard
 Disallow: /book
+Disallow: /bookservice
 Disallow: /mailin
 Disallow: /diagnosis
 Disallow: /registerdevice

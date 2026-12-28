@@ -16,8 +16,8 @@ import {
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  // Sent here from a page that needs signing in (e.g. a video call link).
-  const returnTo = typeof location.state?.from === "string" && location.state.from.startsWith("/call/")
+  // Sent here from a page that needs signing in (e.g. a video call link, or booking a service).
+  const returnTo = ["/call/", "/bookservice"].some((path) => String(location.state?.from ?? "").startsWith(path))
     ? location.state.from
     : null;
   const [showPassword, setShowPassword] = useState(false);

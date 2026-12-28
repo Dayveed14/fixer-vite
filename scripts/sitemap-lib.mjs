@@ -8,6 +8,7 @@ export { SITE_URL };
 
 export const STATIC_ROUTES = [
   { loc: "/", priority: "1.0" },
+  { loc: "/services", priority: "0.9" },
   { loc: "/about", priority: "0.7" },
   { loc: "/blog", priority: "0.7" },
   { loc: "/contact", priority: "0.5" },

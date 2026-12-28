@@ -28,8 +28,8 @@ export const HOURS_SUMMARY = "Mon – Sat 9am – 5pm, Sun 12pm – 5pm";
 const SLOT_INTERVAL_MINUTES = 30;
 export const MAX_DAYS_AHEAD = 30;
 
-export const LEAD_MINUTES = { booking: 60, pickup: 120 };
-export const DURATION_MINUTES = { booking: 30, pickup: 60 };
+export const LEAD_MINUTES = { booking: 60, visit: 120, pickup: 120 };
+export const DURATION_MINUTES = { booking: 30, visit: 120, pickup: 60 };
 
 const pad = (n) => String(n).padStart(2, "0");
 const minutesToTime = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;

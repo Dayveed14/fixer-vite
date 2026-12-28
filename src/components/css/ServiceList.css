@@ -1,0 +1,23 @@
+.svc-group { margin-bottom: 36px; }
+.svc-group__title { font-size: 1.15rem; margin: 0 0 12px; color: var(--text, #14152b); }
+.svc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.svc-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  background: #fff; border: 1.5px solid var(--border, #e3e6f0); border-radius: 14px; padding: 18px 20px;
+}
+.svc-item__info h3 { font-size: 1rem; margin: 0; color: var(--text, #14152b); }
+.svc-item__info p { font-size: 0.88rem; line-height: 1.5; color: var(--text-muted, #5b6075); margin: 4px 0 0; }
+.svc-ways { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.svc-ways span { font-size: 0.75rem; background: #eef1fe; color: #3247c5; border-radius: 6px; padding: 3px 8px; }
+.svc-item__buy { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; max-width: 40%; text-align: right; }
+.svc-item__buy strong { color: var(--text, #14152b); }
+.svc-item__buy button {
+  background: var(--blue, #4f6af0); color: #fff; border: 0; border-radius: 10px;
+  padding: 10px 22px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.svc-item__buy button:hover { background: #3f59da; }
+.svc-item__buy button:focus-visible { outline: 3px solid #a9b7fb; outline-offset: 2px; }
+.svc-help { color: var(--text-muted, #5b6075); line-height: 1.6; margin: 0 0 24px; }
+.svc-breakdown { list-style: none; margin: 14px 0; padding: 0; }
+.svc-breakdown li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid #e8eaf2; }
+.svc-breakdown li:last-child { font-weight: 700; border-bottom: 0; }

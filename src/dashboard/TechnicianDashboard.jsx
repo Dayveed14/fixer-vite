@@ -13,6 +13,7 @@ import {
 import "./TechnicianDashboard.css";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { bookingLabel } from "../utils/bookingTypes";
 import api from "../api/client";
 import CircuitArt from "../components/decor/CircuitArt";
 import { rowLink } from "../utils/rowLink";
@@ -25,11 +26,6 @@ const whatsappNumber = (phone) => {
 };
 
 
-const SUPPORT_TYPE_LABELS = {
-  voice: "Voice Call",
-  video: "Video Call",
-  remote_desktop: "Remote Support",
-};
 
 const TechnicianDashboard = () => {
   let user = null;
@@ -274,7 +270,7 @@ const TechnicianDashboard = () => {
                   <FaCalendarAlt />
                   <div>
                     <h4>
-                      {SUPPORT_TYPE_LABELS[appt.support_type] || "Support Call"}
+                      {bookingLabel(appt) || "Support Call"}
                     </h4>
                     <p>
                       {String(appt.booking_time || "").slice(0, 5)} · {appt.customer_name}

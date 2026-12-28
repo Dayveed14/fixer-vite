@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "../css/Services.css";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import img1 from "../img/Rectangle1.png";
 import img2 from "../img/Rectangle2.png";
 const SERVICES = [
@@ -43,7 +43,11 @@ const navigate = useNavigate();
           Start by identifying your device issue using simple guided checks and helpful articles,
           then get real-time support through voice or video call assistance for step-by-step
           guidance. If you prefer, you can carry out the repair yourself with expert help or choose
-          our secure shipment service and let professionals handle it from start to finish.
+          our secure shipment service and let professionals handle it from start to finish. We can also
+          come to your home or office in Abuja.
+        </p>
+        <p className="services__body">
+          <Link to="/services">See all services and prices</Link>
         </p>
       </div>
 

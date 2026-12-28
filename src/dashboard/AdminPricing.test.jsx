@@ -9,6 +9,7 @@ vi.mock("../api/pricing.api", () => ({
   saveZones: vi.fn(),
   saveSettings: vi.fn(),
 }));
+vi.mock("../api/services.api", () => ({ getAllServices: vi.fn(async () => []), saveServices: vi.fn() }));
 import { getPricing, saveSupportTypes, saveZones, saveSettings } from "../api/pricing.api";
 
 const settings = { base_fee: 1000, per_km: 150, min_fee: 1500, round_to: 500, delivery_confirm_hours: 12, charge_return_on_decline: true };

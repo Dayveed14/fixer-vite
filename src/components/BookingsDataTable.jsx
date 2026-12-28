@@ -8,12 +8,8 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import "./BookingsDataTable.css";
+import { bookingLabel, formatBookingDate } from "../utils/bookingTypes";
 
-const SUPPORT_TYPE_LABELS = {
-  voice: "Voice Call",
-  video: "Video Call",
-  remote_desktop: "Remote Support",
-};
 
 const formatValue = (value) => {
   if (value === null || value === undefined || value === "") {
@@ -48,13 +44,10 @@ const BookingsDataTable = ({ bookings = [] }) => {
         cell: ({ getValue }) => formatValue(getValue()),
       },
       {
-        accessorKey: "support_type",
-        header: "Support Type",
-        cell: ({ getValue }) => {
-          const value = getValue();
-
-          return SUPPORT_TYPE_LABELS[value] || formatValue(value);
-        },
+        id: "support_type",
+        accessorFn: (booking) => bookingLabel(booking),
+        header: "Booked",
+        cell: ({ getValue }) => formatValue(getValue()),
       },
       {
         accessorKey: "booking_date",
@@ -65,12 +58,12 @@ const BookingsDataTable = ({ bookings = [] }) => {
 
           return String(a ?? "").localeCompare(String(b ?? ""));
         },
-        cell: ({ getValue }) => formatValue(getValue()),
+        cell: ({ getValue }) => formatBookingDate(getValue()),
       },
       {
         accessorKey: "booking_time",
         header: "Time",
-        cell: ({ getValue }) => formatValue(getValue()),
+        cell: ({ getValue }) => formatValue(getValue()?.slice(0, 5)),
       },
       {
         accessorKey: "technician_name",

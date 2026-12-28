@@ -5,6 +5,8 @@ import AdminRoutes from "./components/AdminRoutes";
 import UserPrivateRoutes from "./components/UserPrivateRoutes";
 import TechnicianPrivateRoutes from "./components/TechnicianPrivateRoutes";
 import BookCall from "./components/BookCall";
+import BookService from "./components/BookService";
+import ServicePrices from "./components/ServicePrices";
 import MailIn from "./components/MailIn";
 import Shipment from "./components/Shipment";
 import Home from "./components/Home";
@@ -26,6 +28,7 @@ import TechnicianSettings from "./dashboard/TechnicianSettings";
 import UserSettings from "./dashboard/UserSettings";
 import AdminSettings from "./dashboard/AdminSettings";
 import AdminPricing from "./dashboard/AdminPricing";
+import AdminMyJobs from "./dashboard/AdminMyJobs";
 import AdminArticles from "./dashboard/AdminArticles";
 import UserLayout from "./dashboard/UserLayout";
 import AdminLayout from "./dashboard/AdminLayout";
@@ -71,6 +74,7 @@ function App() {
       <ScrollToHash />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/services" element={<ServicePrices />} />
         <Route path="/shipment" element={<Shipment />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -105,6 +109,7 @@ function App() {
         <Route element={<UserLayout />}>
           <Route path="/dashboard" element={<UserDashboard />} />
           <Route path="/book" element={<BookCall />} />
+          <Route path="/bookservice" element={<BookService />} />
           <Route path="/mailin" element={<MailIn />} />
           <Route path="/diagnosis" element={<Diagnosis />} />
           <Route path="/dashboard" element={<UserDashboard />} />
@@ -134,6 +139,7 @@ function App() {
               <Route path="/admindashboard" element={<AdminDashboard />} />
               <Route path="/adminarticles" element={<AdminArticles />} />
               <Route path="/admin/bookings" element={<AdminBookings />} />
+              <Route path="/admin/myjobs" element={<AdminMyJobs />} />
               <Route path="/admin/technicians" element={<AdminTechnicians />} />
               <Route path="/admin/diagnosis" element={<AdminDiagnosis />} />
               <Route path="/admintickets" element={<AdminTickets />} />

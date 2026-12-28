@@ -113,3 +113,34 @@
   color: var(--text-muted, #5a5f7a);
   white-space: pre-line;
 }
+
+.tj-panel input,
+.tj-panel select {
+  font: inherit;
+  border: 1px solid var(--border, #e5e7f0);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  min-width: 0;
+}
+
+/* Too narrow for five columns (phones, or beside the menu): show each job
+   as a card, so the buttons are always reachable. */
+.tech-panel { container-type: inline-size; }
+@container (max-width: 960px) {
+  .tj-table { min-width: 0 !important; }
+  .tj-table thead { display: none; }
+  .tj-table,
+  .tj-table tbody,
+  .tj-table tr,
+  .tj-table td { display: block; width: auto; white-space: normal; overflow: visible; }
+  .tj-table tbody tr { padding: 14px 0; border-bottom: 1px solid #f1f1f1; }
+  .tj-table tbody tr:last-child { border-bottom: 0; }
+  .tech-panel .tj-table tbody td,
+  .tj-table tbody td { padding: 4px 0; border: 0; min-width: 0; }
+  .tj-table td:last-child { padding-top: 10px; min-width: 0; }
+  .tj-table .row-actions { flex-wrap: wrap; }
+}
+
+.tj-actions > * { max-width: 100%; box-sizing: border-box; }
+.tj-panel--column > * { width: 100%; min-width: 0; box-sizing: border-box; }

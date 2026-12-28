@@ -24,6 +24,7 @@ import {
   FaVideo,
   FaMoneyBillWave,
   FaCreditCard,
+  FaTools,
 } from "react-icons/fa";
 
 import logo from "../components/img/logo.png";
@@ -130,6 +131,11 @@ const AdminLayout = () => {
       name: "Bookings",
       path: "/admin/bookings",
       icon: <FaCalendarAlt />,
+    },
+    {
+      name: "My Jobs",
+      path: "/admin/myjobs",
+      icon: <FaTools />,
     },
     {
       name: "Support Tickets",

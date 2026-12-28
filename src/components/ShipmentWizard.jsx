@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePaystackPayment } from "react-paystack";
 import "./css/Shipment.css";
 import Navbar from "./components/Navbar";
@@ -72,9 +72,11 @@ const emptyForm = (user) => ({
  */
 export default function ShipmentWizard({ showNavbar = false }) {
   const navigate = useNavigate();
+  // Set when they chose "We collect it" for a service on /bookservice.
+  const chosenFault = useLocation().state?.fault || "";
   const [currentStep, setCurrentStep] = useState(1);
   const [direction, setDirection] = useState("next");
-  const [form, setForm] = useState(() => emptyForm(getStoredUser()));
+  const [form, setForm] = useState(() => ({ ...emptyForm(getStoredUser()), fault: chosenFault }));
 
   const [zonesData, setZonesData] = useState(null);
   const [zonesError, setZonesError] = useState(null);

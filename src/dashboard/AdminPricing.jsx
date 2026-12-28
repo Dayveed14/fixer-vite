@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { getPricing, saveSettings, saveSupportTypes, saveZones } from "../api/pricing.api";
+import AdminServices from "./AdminServices";
 import { naira } from "../utils/shipmentStatus";
 import "./AdminArticles.css";
 import "./AdminPricing.css";
@@ -110,6 +111,8 @@ export default function AdminPricing() {
         </div>
       </div>
 
+      <AdminServices />
+
       {/* Call prices */}
       <section className="pricing-section" aria-labelledby="pricing-calls">
         <h2 id="pricing-calls">Expert call prices</h2>
@@ -194,13 +197,13 @@ export default function AdminPricing() {
       {/* Zones */}
       <section className="pricing-section" aria-labelledby="pricing-zones">
         <div className="pricing-section__head">
-          <h2 id="pricing-zones">Pickup areas</h2>
+          <h2 id="pricing-zones">Areas: pickup and visit transport</h2>
           <button className="shp-btn shp-btn--ghost" onClick={applyRateCard}>
             Recalculate fees from rate card
           </button>
         </div>
         <p className="pricing-help">
-          Fees here are charged for pickup and again for return delivery. Turn an area off to stop offering
+          Fees here are charged for pickup, again for return delivery, and as transport for home and office visits. Turn an area off to stop offering
           it; it stays on past shipments.
         </p>
 

@@ -16,6 +16,7 @@ import {
   FaSignOutAlt,
   FaUserCircle,
   FaChevronDown,
+  FaTools,
 } from "react-icons/fa";
 
 import logo from "../components/img/logo.png";
@@ -110,7 +111,12 @@ const UserLayout = () => {
       icon: <FaTachometerAlt />,
     },
     {
-      name: "Book Support",
+      name: "Book a Service",
+      path: "/bookservice",
+      icon: <FaTools />,
+    },
+    {
+      name: "Book a Call",
       path: "/book",
       icon: <FaTicketAlt />,
     },

@@ -11,6 +11,7 @@ vi.mock("../../api/technician.api", () => ({
   setAppointmentStatus: vi.fn(),
   reportRepair: vi.fn(),
   setTicketStatus: vi.fn(),
+  takeDeviceIn: vi.fn(),
 }));
 import * as techApi from "../../api/technician.api";
 
@@ -40,6 +41,38 @@ describe("starting an appointment", () => {
     expect(screen.getByRole("link", { name: /call now/i })).toHaveAttribute("href", "tel:08031234567");
     expect(screen.getByRole("link", { name: /whatsapp/i })).toHaveAttribute("href", "https://wa.me/2348031234567");
     expect(techApi.startRemoteSession).not.toHaveBeenCalled();
+  });
+
+  const visit = {
+    support_type: "visit",
+    visit_address: "12 Test Street",
+    visit_area: "Garki",
+    device: "HP 840",
+    issue_summary: "Add RAM",
+  };
+
+  it("a visit shows the address with a map link, and the customer's phone", async () => {
+    const user = userEvent.setup();
+    render(<AppointmentActions booking={booking(visit)} />);
+    await user.click(screen.getByRole("button", { name: /address and phone/i }));
+    expect(screen.getByText("12 Test Street, Garki, Abuja")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /open map/i }).href).toContain("12%20Test%20Street%2C%20Garki%2C%20Abuja");
+    expect(screen.getByRole("link", { name: /call now/i })).toHaveAttribute("href", "tel:08031234567");
+  });
+
+  it("a device can be taken from a visit for repair", async () => {
+    techApi.takeDeviceIn.mockResolvedValueOnce({ id: 1 });
+    const onChanged = vi.fn();
+    const user = userEvent.setup();
+    render(<AppointmentActions booking={booking(visit)} onChanged={onChanged} />);
+    await user.click(screen.getByRole("button", { name: /take device for repair/i }));
+    const fault = screen.getByLabelText(/what's wrong/i);
+    await user.clear(fault);
+    expect(screen.getByRole("button", { name: "Take device" })).toBeDisabled();
+    await user.type(fault, "Dead IC");
+    await user.click(screen.getByRole("button", { name: "Take device" }));
+    expect(techApi.takeDeviceIn).toHaveBeenCalledWith(20, { device: "Laptop", brand: "HP 840", fault: "Dead IC" });
+    expect(onChanged).toHaveBeenCalled();
   });
 
   it("video opens the in-app call — no outside meeting link", () => {

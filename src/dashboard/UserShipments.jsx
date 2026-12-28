@@ -222,7 +222,15 @@ function ShipmentCard({ shipment, open, onToggle, onChanged }) {
 
       {open && (
         <div className="shp-card__body">
-          <ShipmentTimeline shipment={shipment} />
+          <div>
+            {shipment.with_specialist && (
+              <p role="status">
+                <strong>With a specialist.</strong> A specialist repairer has your device. We'll update you when it's back
+                with us.
+              </p>
+            )}
+            <ShipmentTimeline shipment={shipment} />
+          </div>
 
           <div>
             {pending && <QuotePanel shipment={shipment} onDone={onChanged} />}
@@ -251,7 +259,7 @@ function ShipmentCard({ shipment, open, onToggle, onChanged }) {
                   {shipment.address}, {shipment.city}
                 </dd>
                 <dt>Pickup fee</dt>
-                <dd>{naira(shipment.fee_amount)}</dd>
+                <dd>{Number(shipment.fee_amount) > 0 ? naira(shipment.fee_amount) : "None (collected during your visit)"}</dd>
                 {shipment.approval_amount_paid > 0 && (
                   <>
                     <dt>{shipment.approval_status === "approved" ? "Repair paid" : "Return paid"}</dt>

@@ -5,8 +5,9 @@ import {
   listShipments,
   sendQuote,
   updateShipmentStatus,
+  updateSpecialist,
 } from "../api/shipments.api";
-import api from "../api/client";
+import api, { getStoredUser } from "../api/client";
 import ShipmentTimeline from "../components/shipments/ShipmentTimeline";
 import { SHIPMENT_STEPS, naira, statusLabel } from "../utils/shipmentStatus";
 import "./AdminArticles.css";
@@ -150,6 +151,7 @@ function AssignTechnicianModal({ shipment, technicians, onClose, onAssigned }) {
             {technicians.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.first_name} {t.last_name}
+                {Number(t.id) === Number(getStoredUser()?.id) ? " (me)" : ""}
               </option>
             ))}
           </select>
@@ -173,7 +175,62 @@ function AssignTechnicianModal({ shipment, technicians, onClose, onAssigned }) {
   );
 }
 
-function StatusActions({ shipment, busy, onMove, onQuote }) {
+/* ---------- Hand the device to an outside specialist ---------- */
+function SpecialistModal({ shipment, onClose, onSent }) {
+  const [name, setName] = useState(shipment.specialist_name || "");
+  const [cost, setCost] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await updateSpecialist(shipment.id, { action: "send", name: name.trim(), cost: cost === "" ? null : Number(cost) });
+      onSent();
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="shp-modal-backdrop" onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
+      <form className="shp-modal" role="dialog" aria-modal="true" aria-labelledby="spec-title" onSubmit={submit}>
+        <h2 id="spec-title">Send to a specialist — {shipment.reference}</h2>
+        <p>
+          Take photos and note the serial number before you hand it over. {shipment.name} will see that it's with a
+          specialist, but not who or the price.
+        </p>
+        <div className="shp-field">
+          <label htmlFor="spec-name">Who has it</label>
+          <input id="spec-name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder="Name and shop" autoFocus />
+        </div>
+        <div className="shp-field">
+          <label htmlFor="spec-cost">Their price (₦), if agreed</label>
+          <input id="spec-cost" type="number" min="0" step="1" value={cost} onChange={(e) => setCost(e.target.value)} />
+          <small>Only admins see this.</small>
+        </div>
+        {error && (
+          <p className="shp-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="shp-actions">
+          <button type="submit" className="shp-btn" disabled={!name.trim() || busy}>
+            {busy ? "Saving…" : "Mark as with specialist"}
+          </button>
+          <button type="button" className="shp-btn shp-btn--ghost" onClick={onClose} disabled={busy}>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function StatusActions({ shipment, busy, onMove, onQuote, onSpecialist, onSpecialistBack }) {
   const actions = shipment.next_actions || { statuses: [] };
 
   return (
@@ -192,6 +249,16 @@ function StatusActions({ shipment, busy, onMove, onQuote }) {
           {ACTION_LABELS[status] || statusLabel(status)}
         </button>
       ))}
+      {actions.can_send_to_specialist && (
+        <button className="article-view" disabled={busy} onClick={onSpecialist}>
+          Send to specialist
+        </button>
+      )}
+      {actions.can_return_from_specialist && (
+        <button className="article-view" disabled={busy} onClick={onSpecialistBack}>
+          Back from specialist
+        </button>
+      )}
       {actions.awaiting_customer && <small>Waiting for the customer to answer the quote.</small>}
       {actions.awaiting_technician && <small>Waiting for the technician to mark it repaired.</small>}
       {shipment.status === "repair" && shipment.repair_outcome === "unrepairable" && (
@@ -213,6 +280,7 @@ export default function AdminShipments() {
   const [busyId, setBusyId] = useState(null);
   const [quoteFor, setQuoteFor] = useState(null);
   const [assignFor, setAssignFor] = useState(null);
+  const [specialistFor, setSpecialistFor] = useState(null);
   const [technicians, setTechnicians] = useState([]);
   const [actionError, setActionError] = useState(null);
 
@@ -239,7 +307,7 @@ export default function AdminShipments() {
   useEffect(() => {
     load();
     api
-      .get("/api/users/technicians")
+      .get("/api/users/technicians", { params: { assignable: true } })
       .then(({ data }) => setTechnicians(Array.isArray(data) ? data : []))
       .catch(() => setTechnicians([]));
   }, [load]);
@@ -282,6 +350,19 @@ export default function AdminShipments() {
     setActionError(null);
     try {
       await updateShipmentStatus(shipment.id, next);
+      await refresh(shipment.id);
+    } catch (err) {
+      setActionError(`${shipment.reference}: ${err.message}`);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const backFromSpecialist = async (shipment) => {
+    setBusyId(shipment.id);
+    setActionError(null);
+    try {
+      await updateSpecialist(shipment.id, { action: "return" });
       await refresh(shipment.id);
     } catch (err) {
       setActionError(`${shipment.reference}: ${err.message}`);
@@ -374,6 +455,7 @@ export default function AdminShipments() {
                       </td>
                       <td>
                         <strong>{statusLabel(s.status)}</strong>
+                        {s.with_specialist && <small> · with specialist ({s.specialist_name})</small>}
                         {s.status === "waiting_approval" && s.approval_status !== "pending" && (
                           <small> ({s.approval_status})</small>
                         )}
@@ -385,6 +467,8 @@ export default function AdminShipments() {
                           busy={busyId === s.id}
                           onMove={(next) => move(s, next)}
                           onQuote={() => setQuoteFor(s)}
+                          onSpecialist={() => setSpecialistFor(s)}
+                          onSpecialistBack={() => backFromSpecialist(s)}
                         />
                       </td>
                     </tr>
@@ -427,6 +511,16 @@ export default function AdminShipments() {
                                     </dd>
                                   </>
                                 )}
+                                {s.specialist_name && (
+                                  <>
+                                    <dt>Specialist</dt>
+                                    <dd>
+                                      {s.specialist_name}
+                                      {s.specialist_cost !== null && ` · ${naira(s.specialist_cost)}`}
+                                      {s.with_specialist ? " · has the device" : " · returned"}
+                                    </dd>
+                                  </>
+                                )}
                                 {s.technician_id && (
                                   <>
                                     <dt>Technician</dt>
@@ -465,6 +559,18 @@ export default function AdminShipments() {
           </table>
           {filtered.length === 0 && <p style={{ padding: 16 }}>No shipments found.</p>}
         </div>
+      )}
+
+      {specialistFor && (
+        <SpecialistModal
+          shipment={specialistFor}
+          onClose={() => setSpecialistFor(null)}
+          onSent={async () => {
+            const id = specialistFor.id;
+            setSpecialistFor(null);
+            await refresh(id);
+          }}
+        />
       )}
 
       {assignFor && (

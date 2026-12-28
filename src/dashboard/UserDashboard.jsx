@@ -12,6 +12,7 @@ import {
 import "./UserDashboard.css";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { SUPPORT_TYPE_LABELS } from "../utils/bookingTypes";
 import api from "../api/client";
 import CircuitArt from "../components/decor/CircuitArt";
 import { rowLink } from "../utils/rowLink";
@@ -32,11 +33,6 @@ const formatTime = (value) => {
   return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")}${suffix}`;
 };
 
-const SUPPORT_TYPE_LABELS = {
-  voice: "Voice Call",
-  video: "Video Call",
-  remote_desktop: "Remote Support",
-};
 
 const StarRating = ({ ticket, onSubmitted }) => {
   const [hoverValue, setHoverValue] = useState(0);

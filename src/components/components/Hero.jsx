@@ -762,7 +762,7 @@ export default function Hero() {
           </h1>
           <p className="bench__lede">
             Tell FixBot what's wrong and get a likely cause in minutes. Then talk to a
-            technician, or we'll collect it from you in Abuja, repair it and bring it back.
+            technician, have us come to you, or let us collect it, repair it and bring it back.
           </p>
 
           <fieldset className="bench__symptoms">
@@ -788,8 +788,8 @@ export default function Hero() {
               onClick={() => setDiag({ device: current?.device || "", symptom: current?.label || "" })}>
               {current ? `Diagnose "${current.label}" with FixBot` : "Run a free diagnosis"}
             </button>
-            <Link className="bench__btn bench__btn--ghost" to="/book">
-              Talk to a technician
+            <Link className="bench__btn bench__btn--ghost" to="/services">
+              See services and prices
             </Link>
           </div>
         </div>

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { setAppointmentStatus, startRemoteSession } from "../../api/technician.api";
+import { setAppointmentStatus, startRemoteSession, takeDeviceIn } from "../../api/technician.api";
 import { callPath } from "../../api/video.api";
 import { whatsappNumber } from "./jobs";
+import { mapsLink, visitAddress } from "../../utils/bookingTypes";
 
 const MESHCENTRAL_WEB_URL = import.meta.env.VITE_MESHCENTRAL_WEB_URL || "";
 
@@ -11,10 +12,12 @@ const MESHCENTRAL_WEB_URL = import.meta.env.VITE_MESHCENTRAL_WEB_URL || "";
  *  - remote support → MeshCentral invite (emailed to the customer)
  *  - voice          → the technician calls the customer (phone / WhatsApp)
  *  - video          → join the in-app video call (the customer is notified)
+ *  - visit          → address, map and phone; take the device away if needed
  * Plus "Mark completed" / "Mark missed" — no amount needed.
  */
 export default function AppointmentActions({ booking, onChanged }) {
-  const [panel, setPanel] = useState(null); // "call" | "remote" | null
+  const [panel, setPanel] = useState(null); // "call" | "remote" | "visit" | "takein" | null
+  const [device, setDevice] = useState({ device: "Laptop", brand: booking.device || "", fault: booking.issue_summary || "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -44,6 +47,15 @@ export default function AppointmentActions({ booking, onChanged }) {
       onChanged?.();
     });
 
+  const takeIn = (e) => {
+    e.preventDefault();
+    run(async () => {
+      await takeDeviceIn(booking.id, device);
+      onChanged?.();
+    });
+  };
+
+  const isVisit = booking.support_type === "visit";
   const wa = whatsappNumber(booking.customer_phone);
 
   return (
@@ -66,6 +78,16 @@ export default function AppointmentActions({ booking, onChanged }) {
             Join video call
           </Link>
         )}
+        {isVisit && (
+          <>
+            <button className="tech-action-btn primary" onClick={() => setPanel(panel === "visit" ? null : "visit")}>
+              Address and phone
+            </button>
+            <button className="tech-action-btn" onClick={() => setPanel(panel === "takein" ? null : "takein")}>
+              Take device for repair
+            </button>
+          </>
+        )}
         <button className="tech-action-btn" disabled={busy} onClick={() => finish("completed")}>
           Mark completed
         </button>
@@ -74,7 +96,38 @@ export default function AppointmentActions({ booking, onChanged }) {
         </button>
       </div>
 
-      {panel === "call" && (
+      {panel === "takein" && (
+        <form className="tj-panel tj-panel--column" onSubmit={takeIn} aria-label="Take device for repair">
+          <span>
+            Use this if the device must leave with you. It's added to Shipments with no pickup fee, and this visit is
+            completed.
+          </span>
+          <label htmlFor={`ti-type-${booking.id}`}>Device type</label>
+          <select id={`ti-type-${booking.id}`} value={device.device} onChange={(e) => setDevice((d) => ({ ...d, device: e.target.value }))}>
+            {["Laptop", "Desktop PC", "Smartphone", "Tablet", "Other"].map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+          <label htmlFor={`ti-brand-${booking.id}`}>Brand and model</label>
+          <input id={`ti-brand-${booking.id}`} maxLength={120} value={device.brand} onChange={(e) => setDevice((d) => ({ ...d, brand: e.target.value }))} />
+          <label htmlFor={`ti-fault-${booking.id}`}>What's wrong</label>
+          <textarea id={`ti-fault-${booking.id}`} rows={2} maxLength={500} value={device.fault} onChange={(e) => setDevice((d) => ({ ...d, fault: e.target.value }))} />
+          <button className="tech-action-btn primary" disabled={busy || !device.brand.trim() || !device.fault.trim()}>
+            {busy ? "Saving…" : "Take device"}
+          </button>
+        </form>
+      )}
+
+      {isVisit && panel === "visit" && (
+        <div className="tj-panel">
+          <span>{visitAddress(booking)}</span>
+          <a className="tech-action-btn" href={mapsLink(booking)} target="_blank" rel="noreferrer">
+            Open map
+          </a>
+        </div>
+      )}
+
+      {(panel === "call" || panel === "visit") && (
         <div className="tj-panel" role="region" aria-label="Call the customer">
           {booking.customer_phone ? (
             <>

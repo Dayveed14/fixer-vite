@@ -29,15 +29,19 @@ const SECTIONS = [
   },
   {
     title: "7. Warranty on repairs",
-    body: `Our labour is covered for 30 days from the day your device is returned. If the same fault comes back because of our work in that time, we'll redo the work without charging for labour.\n\nReplacement parts are covered by the supplier's warranty, where there is one. We'll tell you what applies to your part. The warranty doesn't cover new damage, liquid damage, or faults unrelated to the original repair.`,
+    body: `Our labour is covered for 30 days from the day your device is returned, or from the day of a visit. If the same fault comes back because of our work in that time, we'll redo the work without charging for labour.\n\nReplacement parts are covered by the supplier's warranty, where there is one. We'll tell you what applies to your part. The warranty doesn't cover new damage, liquid damage, or faults unrelated to the original repair.`,
   },
   {
     title: "8. Device safety & liability",
     body: `We're responsible for taking reasonable care of your device while it's with us or with a specialist we've sent it to. If it's lost or damaged in that time, contact us straight away so we can look into it and put things right with you.\n\nFixer doesn't currently insure devices. If yours is especially valuable, tell us before we collect it.`,
   },
   {
-    title: "9. Cancellations",
-    body: `To cancel a pickup, email support@fixerng.app as early as you can. The pickup fee is non-refundable once someone has been assigned to collect your device.\n\nNothing in this policy takes away your rights under Nigerian consumer law.`,
+    title: "9. Home and office visits",
+    body: `When you book a visit, you pay the labour price and the transport fee for your area upfront. Parts and software licences are extra, and we agree their price with you before fitting anything.\n\nIf we find the device needs a specialist or more time, we can take it away for repair with your permission. There is no pickup fee, and you approve a quote before that repair starts.`,
+  },
+  {
+    title: "10. Cancellations",
+    body: `To move or cancel a visit or pickup, contact us on WhatsApp or at support@fixerng.app as early as you can. The pickup fee is non-refundable once someone has been assigned to collect your device.\n\nNothing in this policy takes away your rights under Nigerian consumer law.`,
   },
 ];
 

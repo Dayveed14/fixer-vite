@@ -3,12 +3,10 @@ import api from "../api/client";
 import { FaCalendarAlt, FaUserTie } from "react-icons/fa";
 import "./AdminBookings.css";
 import BookingsDataTable from "../components/BookingsDataTable";
+import { getStoredUser } from "../api/client";
+import { naira } from "../utils/shipmentStatus";
+import { bookingLabel, formatBookingDate, visitAddress } from "../utils/bookingTypes";
 
-const SUPPORT_TYPE_LABELS = {
-  voice: "Voice Call",
-  video: "Video Call",
-  remote_desktop: "Remote Support",
-};
 
 const AdminBookings = () => {
   const [bookings, setBookings] = useState([]);
@@ -28,7 +26,7 @@ const AdminBookings = () => {
         api.get(`/api/bookings`, {
           params: { status: "pending" },
         }),
-        api.get(`/api/users/technicians`),
+        api.get(`/api/users/technicians`, { params: { assignable: true } }),
         api.get(`/api/bookings`),
       ]);
 
@@ -92,8 +90,8 @@ await fetchData();
         <div>
           <h1>Pending Bookings</h1>
           <p>
-            Assign a technician to confirm each booking and create its repair
-            ticket.
+            Assign a technician, or yourself, to confirm each booking. Jobs you
+            take appear under My Jobs.
           </p>
         </div>
       </section>
@@ -113,10 +111,21 @@ await fetchData();
                   <h3>{booking.customer_name}</h3>
 
                   <p>
-                    {SUPPORT_TYPE_LABELS[booking.support_type] ||
-                      booking.support_type}
+                    {bookingLabel(booking)}
                     {" • "}
-                    {booking.booking_date} at {booking.booking_time}
+                    {formatBookingDate(booking.booking_date)} at {booking.booking_time?.slice(0, 5)}
+                  </p>
+
+                  {booking.support_type === "visit" && (
+                    <p>
+                      {visitAddress(booking)}
+                      {booking.customer_phone && ` • ${booking.customer_phone}`}
+                    </p>
+                  )}
+                  <p>
+                    Paid {naira(booking.amount)}
+                    {booking.support_type === "visit" &&
+                      ` (labour ${naira(booking.labour_amount)} + transport ${naira(booking.transport_fee)})`}
                   </p>
 
                   {booking.device && (
@@ -151,6 +160,7 @@ await fetchData();
                     {technicians.map((tech) => (
                       <option key={tech.id} value={tech.id}>
                         {tech.first_name} {tech.last_name}
+                        {Number(tech.id) === Number(getStoredUser()?.id) ? " (me)" : ""}
                       </option>
                     ))}
                   </select>

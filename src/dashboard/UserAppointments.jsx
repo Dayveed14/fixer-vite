@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/client";
 import "./UserAppointments.css";
+import { bookingLabel, formatBookingDate } from "../utils/bookingTypes";
 
 
 const TABS = [
@@ -34,11 +35,6 @@ function badgeClass(status) {
   }
 }
 
-const SUPPORT_TYPE_LABELS = {
-  voice: "Voice Call",
-  video: "Video Call",
-  remote_desktop: "Remote Support",
-};
 
 const UserAppointments = () => {
   let user = null;
@@ -79,11 +75,11 @@ const UserAppointments = () => {
           id: `booking-${b.id}`,
           type: "Appointment",
           reference: b.booking_reference,
-          service: SUPPORT_TYPE_LABELS[b.support_type] || b.support_type,
+          service: bookingLabel(b),
           device: b.device,
           technician_name: b.technician_name,
           date: b.booking_date,
-          time: b.booking_time,
+          time: b.booking_time?.slice(0, 5),
           status: b.status,
           payment_status: b.payment_status,
           amount: b.amount,
@@ -209,7 +205,7 @@ const UserAppointments = () => {
                   <td>{item.technician_name || "Not assigned"}</td>
 
                   <td>
-                    {item.date}
+                    {item.type === "Appointment" ? formatBookingDate(item.date) : item.date}
                     {item.time && <div className="cell-sub">{item.time}</div>}
                   </td>
 

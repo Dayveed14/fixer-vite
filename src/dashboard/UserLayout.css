@@ -518,3 +518,8 @@
 .notif-error {
     color: #DC2626;
 }
+
+/* ".badge" is both the bell's counter and, on some pages, a status label.
+   Keep each looking like itself. */
+.icon-btn .badge { padding: 0; font-size: 11px; line-height: 1; }
+.page-content .badge { position: static; width: auto; height: auto; border-radius: 30px; padding: 6px 14px; text-transform: capitalize; }

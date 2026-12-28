@@ -12,7 +12,7 @@
 
   const NAV_LINKS = [
     { label: "How it works", href: "#how-it-works" },
-    { label: "Services", href: "#services" },
+    { label: "Services & Prices", href: "/services" },
     { label: "Resources", href: "/blog" },
   ];
 
