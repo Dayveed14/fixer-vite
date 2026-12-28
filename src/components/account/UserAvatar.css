@@ -1,0 +1,32 @@
+.user-avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0b63ce, #003b80);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+}
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.photo-btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #c9d4ee;
+  border-radius: 10px;
+  background: #fff;
+  color: #0b63ce;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.photo-btn:hover:not(:disabled) { background: #f3f6fd; }
+.photo-btn:focus-visible { outline: 2px solid #0b63ce; outline-offset: 2px; }
+.photo-btn:disabled { opacity: 0.6; cursor: default; }
+.photo-btn--remove { color: #b3261e; border-color: transparent; }
+.profile-card-header .photo-error { margin-top: 8px; color: #b3261e; text-transform: none; }

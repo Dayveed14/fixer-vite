@@ -14,13 +14,14 @@ import {
   FaBell,
   FaSearch,
   FaSignOutAlt,
-  FaUserCircle,
   FaChevronDown,
 } from "react-icons/fa";
 
 import logo from "../components/img/logo.png";
 import RouteErrorBoundary from "../components/components/RouteErrorBoundary";
 import "./UserLayout.css";
+import UserAvatar from "../components/account/UserAvatar";
+import { useStoredUser } from "../utils/currentUser";
 
 const TechnicianLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -29,7 +30,7 @@ const TechnicianLayout = () => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifFetchError, setNotifFetchError] = useState(false);
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = useStoredUser();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -260,7 +261,7 @@ const TechnicianLayout = () => {
                 setProfileMenu(!profileMenu);
                 setNotifOpen(false);
               }}>
-              <FaUserCircle className="avatar" />
+              <UserAvatar user={user} size={42} />
 
               <div className="profile-info">
                 <h4>{user?.first_name}</h4>

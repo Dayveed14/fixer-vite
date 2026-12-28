@@ -1,4 +1,4 @@
-import api from "./client";
+import api, { TIMEOUTS } from "./client";
 
 export const login = (credentials) =>
   api.post("/api/users/login", credentials).then((r) => r.data);
@@ -21,6 +21,15 @@ export const changePassword = ({ currentPassword, newPassword }) =>
       new_password: newPassword,
     })
     .then((r) => r.data);
+
+/** Your own profile photo (any role). Both answer { avatar_url }. */
+export const uploadAvatar = (photo) => {
+  const form = new FormData();
+  form.append("avatar", photo, "photo.jpg");
+  return api.put("/api/users/me/avatar", form, { timeout: TIMEOUTS.upload }).then((r) => r.data);
+};
+
+export const removeAvatar = () => api.delete("/api/users/me/avatar").then((r) => r.data);
 
 /** Emails a reset link. Always answers the same way, account or not. */
 export const forgotPassword = (email) =>

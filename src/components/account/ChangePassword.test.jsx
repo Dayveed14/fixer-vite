@@ -4,7 +4,7 @@ import { vi } from "vitest";
 // A plain function (not a spy) so a rejected promise isn't also tracked
 // — and reported as unhandled — by the spy.
 const api = vi.hoisted(() => ({ calls: [], impl: async () => ({}) }));
-vi.mock("../../api/auth.api", () => ({
+vi.mock("../../api/auth.api", () => ({ getMe: vi.fn(async () => ({})),
   changePassword: (...args) => {
     api.calls.push(args);
     return api.impl(...args);

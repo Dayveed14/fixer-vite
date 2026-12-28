@@ -4,10 +4,13 @@
     HiOutlineCalendarDays,
     HiOutlineWrenchScrewdriver,
     HiOutlineClipboardDocumentCheck,
+    HiOutlineUserCircle,
   } from "react-icons/hi2";
   import { useNavigate, useLocation, Link } from "react-router-dom";
   import "../css/Navbar.css";
   import { FestiveBanner, FestiveLights, FestiveRestore, FestiveSnow } from "../../seasonal/Festive";
+  import UserAvatar from "../account/UserAvatar";
+  import { useStoredUser } from "../../utils/currentUser";
   import logo from "../img/logo.png";
 
   const NAV_LINKS = [
@@ -16,14 +19,12 @@
     { label: "Resources", href: "/blog" },
   ];
 
-  const AVATAR_URL = "https://i.pravatar.cc/40?img=12";
-
   export default function Navbar() {
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [dropOpen, setDropOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
   const [showHowModal, setShowHowModal] = useState(false);
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = useStoredUser();
     const dropRef = useRef(null);
     const navigate = useNavigate();
     const location = useLocation();
@@ -125,9 +126,10 @@
               <button
                 className="navbar__avatar-btn"
                 onClick={() => setDropOpen((prev) => !prev)}
+                aria-label="Account menu"
                 aria-expanded={dropOpen}
               >
-                <img src={AVATAR_URL} alt="Profile" className="navbar__avatar" />
+                {user ? <UserAvatar user={user} size={34} /> : <HiOutlineUserCircle className="navbar__guest" aria-hidden="true" />}
                 <svg
                   className={`navbar__chevron ${dropOpen ? "open" : ""}`}
                   width="14" height="14" viewBox="0 0 14 14" fill="none"
@@ -139,7 +141,7 @@
   {dropOpen && (
     <div className="navbar__dropdown">
       <div className="navbar__dropdown-header">
-        <img src={AVATAR_URL} alt="" className="navbar__dropdown-avatar" />
+        {user ? <UserAvatar user={user} size={38} /> : <HiOutlineUserCircle className="navbar__guest" aria-hidden="true" />}
         <div>
           <p className="navbar__dropdown-name">
             {user ? `Hi, ${user.first_name || user.name || "User"}!` : "Welcome!"}

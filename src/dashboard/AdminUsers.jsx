@@ -1,3 +1,4 @@
+import UserAvatar from "../components/account/UserAvatar";
 import { useEffect, useState } from "react";
 import { FaEdit, FaTrash, FaPlus } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
@@ -91,7 +92,12 @@ const AdminUsers = () => {
               users.map((user) => (
                 <tr key={user.id}>
                   <td>
-                    {user.first_name} {user.last_name}
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+                      <UserAvatar user={user} size={32} />
+                      <span>
+                        {user.first_name} {user.last_name}
+                      </span>
+                    </span>
                   </td>
 
                   <td>{user.email}</td>

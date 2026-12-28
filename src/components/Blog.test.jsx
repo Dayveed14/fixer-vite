@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 
-vi.mock("../api/client", () => ({ default: { get: vi.fn() } }));
+vi.mock("../api/client", () => ({ getStoredUser: () => null, default: { get: vi.fn() } }));
 import api from "../api/client";
 import Blog from "./Blog";
 

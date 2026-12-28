@@ -91,7 +91,7 @@
   transition: border-color 0.2s;
 }
 .navbar__avatar-btn:hover { border-color: var(--blue); }
-.navbar__avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.navbar__guest { width: 34px; height: 34px; color: var(--blue); }
 .navbar__chevron { color: var(--text-muted); transition: transform 0.2s; }
 .navbar__chevron.open { transform: rotate(180deg); }
 
@@ -114,7 +114,6 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 .navbar__dropdown-header { display: flex; align-items: center; gap: 12px; padding: 16px; }
-.navbar__dropdown-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
 .navbar__dropdown-name { font-family: 'Sora', sans-serif; font-size: 0.9rem; font-weight: 600; color: var(--text); }
 .navbar__dropdown-sub { font-size: 0.78rem; color: var(--blue); margin-top: 2px; }
 .navbar__dropdown-divider { height: 1px; background: var(--border); }

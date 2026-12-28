@@ -1,3 +1,4 @@
+import UserAvatar from "../account/UserAvatar";
 import "../css/DIYSection.css";
 import { useState, useEffect } from "react";
 import api from "../../api/client";
@@ -33,7 +34,6 @@ const IconPlay = () => (
     <polygon points="5 3 19 12 5 21 5 3" />
   </svg>
 );
-const DEFAULT_AVATAR = "https://i.pravatar.cc/40?img=15";
 // Articles come with `author`; videos with first_name / last_name.
 const authorOf = (item) => item.author || [item.first_name, item.last_name].filter(Boolean).join(" ");
 
@@ -151,11 +151,7 @@ export default function DIYSection() {
             </div>
             <h3 className="diy__featured-title">{featured.title}</h3>
             <div className="diy__meta">
-              <img
-                src={DEFAULT_AVATAR}
-                alt={authorOf(featured)}
-                className="diy__avatar"
-              />
+              <UserAvatar name={authorOf(featured)} size={28} />
               <span className="diy__author">
                 {authorOf(featured)}
               </span>
@@ -195,11 +191,7 @@ export default function DIYSection() {
                     {item.title}
                   </Link>
                   <div className="diy__meta diy__meta--sm">
-                    <img
-                      src={DEFAULT_AVATAR}
-                      alt=""
-                      className="diy__avatar diy__avatar--sm"
-                    />
+                    <UserAvatar name={authorOf(item)} size={22} />
                     <span className="diy__author">
                       {authorOf(item)}
                     </span>

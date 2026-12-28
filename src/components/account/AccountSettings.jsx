@@ -1,5 +1,9 @@
-import { getStoredUser } from "../../api/client";
+import { useEffect } from "react";
+import { getMe } from "../../api/auth.api";
+import { updateStoredUser, useStoredUser } from "../../utils/currentUser";
 import ChangePassword from "./ChangePassword";
+import ProfilePhoto from "./ProfilePhoto";
+import UserAvatar from "./UserAvatar";
 import "../../dashboard/TechnicianShared.css";
 import "./account.css";
 
@@ -7,7 +11,12 @@ const ROLE_LABELS = { user: "Customer", technician: "Technician", admin: "Admin"
 
 /** Settings page shared by the customer, technician and admin dashboards. */
 export default function AccountSettings() {
-  const user = getStoredUser();
+  const user = useStoredUser();
+
+  // Catch up with changes made elsewhere, such as a photo added in the app.
+  useEffect(() => {
+    getMe().then(updateStoredUser, () => {});
+  }, []);
 
   if (!user) {
     return (
@@ -17,7 +26,6 @@ export default function AccountSettings() {
     );
   }
 
-  const initials = `${user.first_name?.[0] || ""}${user.last_name?.[0] || ""}`.toUpperCase();
   const role = ROLE_LABELS[user.role] || user.role;
 
   return (
@@ -25,19 +33,20 @@ export default function AccountSettings() {
       <div className="tech-page-header">
         <div>
           <h1>Settings</h1>
-          <p>Your account details and password.</p>
+          <p>Your photo, account details and password.</p>
         </div>
       </div>
 
       <div className="account-grid">
         <div className="profile-card">
           <div className="profile-card-header">
-            <div className="profile-avatar">{initials || "?"}</div>
+            <UserAvatar user={user} size={80} />
             <div>
               <h2>
                 {user.first_name} {user.last_name}
               </h2>
               <p>{role}</p>
+              <ProfilePhoto user={user} />
             </div>
           </div>
 
