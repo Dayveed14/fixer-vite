@@ -106,6 +106,9 @@
     display: unset;
 }
 .about__card {
-  margin: 50px 0;
+  margin: 20px 0;
+}
+.about__card-title {
+  margin-bottom: 14px;
 }
 }

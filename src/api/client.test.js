@@ -41,6 +41,14 @@ describe("API client", () => {
     }
   });
 
+  it("tries a failed read once more, but never repeats a save", async () => {
+    mock.onGet("/api/services").replyOnce(503).onGet("/api/services").reply(200, ["ok"]);
+    expect((await api.get("/api/services")).data).toEqual(["ok"]);
+    mock.onPost("/api/bookings").reply(503);
+    await expect(api.post("/api/bookings", {})).rejects.toMatchObject({ status: 503 });
+    expect(mock.history.post).toHaveLength(1);
+  });
+
   it("does not add the CSRF header to a GET request", async () => {
     mock.onGet("/api/tickets").reply((config) => {
       expect(config.headers["X-Fixer-Client"]).toBeUndefined();

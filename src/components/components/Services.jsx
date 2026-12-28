@@ -1,8 +1,8 @@
 import { useState } from "react";
 import "../css/Services.css";
 import { Link, useNavigate } from "react-router-dom";
-import img1 from "../img/Rectangle1.png";
-import img2 from "../img/Rectangle2.png";
+import img1 from "../img/Rectangle1.webp";
+import img2 from "../img/Rectangle2.webp";
 const SERVICES = [
   {
     title: "Voice & Video Call Assistance",

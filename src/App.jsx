@@ -4,52 +4,15 @@ import "./components/css/App.css";
 import AdminRoutes from "./components/AdminRoutes";
 import UserPrivateRoutes from "./components/UserPrivateRoutes";
 import TechnicianPrivateRoutes from "./components/TechnicianPrivateRoutes";
-import BookCall from "./components/BookCall";
-import BookService from "./components/BookService";
 import ServicePrices from "./components/ServicePrices";
-import MailIn from "./components/MailIn";
 import Shipment from "./components/Shipment";
 import Home from "./components/Home";
-import Diagnosis from "./components/Diagnosis";
-import AdminDiagnosis from "./components/AdminDiagnosis";
+import NotFound from "./components/NotFound";
 import ScrollToHash from "./components/components/ScrollToHash";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import UserArticle from "./components/UserArticle";
 import UserVideo from "./components/UserVideo";
-import UserDashboard from "./dashboard/UserDashboard";
-import AdminDashboard from "./dashboard/AdminDashboard";
-import TechnicianDashboard from "./dashboard/TechnicianDashboard";
-import TechnicianJobs from "./dashboard/TechnicianJobs";
-import TechnicianAppointments from "./dashboard/TechnicianAppointments";
-import TechnicianRepairs from "./dashboard/TechnicianRepairs";
-import TechnicianHistory from "./dashboard/TechnicianHistory";
-import TechnicianSettings from "./dashboard/TechnicianSettings";
-import UserSettings from "./dashboard/UserSettings";
-import AdminSettings from "./dashboard/AdminSettings";
-import AdminPricing from "./dashboard/AdminPricing";
-import AdminMyJobs from "./dashboard/AdminMyJobs";
-import AdminArticles from "./dashboard/AdminArticles";
-import UserLayout from "./dashboard/UserLayout";
-import AdminLayout from "./dashboard/AdminLayout";
-import TechnicianLayout from "./dashboard/TechnicianLayout";
-import RegisterDevice from "./dashboard/RegisterDevice";
-import AdminBookings from "./dashboard/AdminBookings";
-import AdminTechnicians from "./dashboard/AdminTechnicians";
-import AdminUsers from "./dashboard/AdminUsers";
-import AdminTickets from "./dashboard/AdminTickets";
-import AdminTicketDetail from "./dashboard/AdminTicketDetail";
-import AdminTicketEdit from "./dashboard/AdminTicketEdit";
-import AddArticle from "./dashboard/AddArticle";
-import AddUsers from "./dashboard/AddUsers";
-import EditUser from "./dashboard/EditUser";
-import AdminPayments from "./dashboard/AdminPayments";
-import Article from "./dashboard/Article";
-import EditArticle from "./dashboard/EditArticle";
-import AdminVideos from "./dashboard/AdminVideos";
-import AdminShipments from "./dashboard/AdminShipments";
-import AddVideo from "./dashboard/AddVideo";
-import EditVideo from "./dashboard/EditVideo";
 import AboutFixer from "./components/AboutFixer"
 import Blog from "./components/Blog"
 import ContactUs from "./components/ContactUs"
@@ -57,13 +20,54 @@ import ShipmentPolicy from "./components/ShipmentPolicy"
 import Help from "./components/Help"
 import PrivacyPolicy from "./components/PrivacyPolicy"
 import Cookies from "./components/Cookies"
-import UserAppointments from "./dashboard/UserAppointments"
-import UserAppointmentDetail from "./dashboard/UserAppointmentDetail"
-import UserJobDetail from "./dashboard/UserJobDetail"
-import UserShipments from "./dashboard/UserShipments"
 import SignedInRoutes from "./components/SignedInRoutes"
 import ForgotPassword from "./components/auth/ForgotPassword"
 import ResetPassword from "./components/auth/ResetPassword"
+
+// Signed-in pages are downloaded when they're opened, so visitors to the
+// public pages don't wait for the dashboards.
+const BookCall = lazy(() => import("./components/BookCall"));
+const BookService = lazy(() => import("./components/BookService"));
+const MailIn = lazy(() => import("./components/MailIn"));
+const Diagnosis = lazy(() => import("./components/Diagnosis"));
+const AdminDiagnosis = lazy(() => import("./components/AdminDiagnosis"));
+const UserDashboard = lazy(() => import("./dashboard/UserDashboard"));
+const AdminDashboard = lazy(() => import("./dashboard/AdminDashboard"));
+const TechnicianDashboard = lazy(() => import("./dashboard/TechnicianDashboard"));
+const TechnicianJobs = lazy(() => import("./dashboard/TechnicianJobs"));
+const TechnicianAppointments = lazy(() => import("./dashboard/TechnicianAppointments"));
+const TechnicianRepairs = lazy(() => import("./dashboard/TechnicianRepairs"));
+const TechnicianHistory = lazy(() => import("./dashboard/TechnicianHistory"));
+const TechnicianSettings = lazy(() => import("./dashboard/TechnicianSettings"));
+const UserSettings = lazy(() => import("./dashboard/UserSettings"));
+const AdminSettings = lazy(() => import("./dashboard/AdminSettings"));
+const AdminPricing = lazy(() => import("./dashboard/AdminPricing"));
+const AdminMyJobs = lazy(() => import("./dashboard/AdminMyJobs"));
+const AdminArticles = lazy(() => import("./dashboard/AdminArticles"));
+const UserLayout = lazy(() => import("./dashboard/UserLayout"));
+const AdminLayout = lazy(() => import("./dashboard/AdminLayout"));
+const TechnicianLayout = lazy(() => import("./dashboard/TechnicianLayout"));
+const RegisterDevice = lazy(() => import("./dashboard/RegisterDevice"));
+const AdminBookings = lazy(() => import("./dashboard/AdminBookings"));
+const AdminTechnicians = lazy(() => import("./dashboard/AdminTechnicians"));
+const AdminUsers = lazy(() => import("./dashboard/AdminUsers"));
+const AdminTickets = lazy(() => import("./dashboard/AdminTickets"));
+const AdminTicketDetail = lazy(() => import("./dashboard/AdminTicketDetail"));
+const AdminTicketEdit = lazy(() => import("./dashboard/AdminTicketEdit"));
+const AddArticle = lazy(() => import("./dashboard/AddArticle"));
+const AddUsers = lazy(() => import("./dashboard/AddUsers"));
+const EditUser = lazy(() => import("./dashboard/EditUser"));
+const AdminPayments = lazy(() => import("./dashboard/AdminPayments"));
+const Article = lazy(() => import("./dashboard/Article"));
+const EditArticle = lazy(() => import("./dashboard/EditArticle"));
+const AdminVideos = lazy(() => import("./dashboard/AdminVideos"));
+const AdminShipments = lazy(() => import("./dashboard/AdminShipments"));
+const AddVideo = lazy(() => import("./dashboard/AddVideo"));
+const EditVideo = lazy(() => import("./dashboard/EditVideo"));
+const UserAppointments = lazy(() => import("./dashboard/UserAppointments"));
+const UserAppointmentDetail = lazy(() => import("./dashboard/UserAppointmentDetail"));
+const UserJobDetail = lazy(() => import("./dashboard/UserJobDetail"));
+const UserShipments = lazy(() => import("./dashboard/UserShipments"));
 
 // The video call (LiveKit) is only downloaded when someone opens a call.
 const VideoCall = lazy(() => import("./components/call/VideoCall"));
@@ -72,6 +76,7 @@ function App() {
   return (
     <>
       <ScrollToHash />
+      <Suspense fallback={<div style={{ minHeight: "100vh" }} aria-busy="true" />}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/services" element={<ServicePrices />} />
@@ -161,7 +166,9 @@ function App() {
               <Route path="/admin/editvideo/:id" element={<EditVideo />} />
           </Route>
           </Route>
+          <Route path="*" element={<NotFound />} />
         </Routes>
+      </Suspense>
       </>
   );
 }

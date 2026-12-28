@@ -1,7 +1,7 @@
 import "./css/StaticPage.css";
 import Navbar from "./components/Navbar";
 import SEO from "./SEO";
-import imgFixer from "./img/imgg.png";
+import imgFixer from "./img/imgg.webp";
 
 const TEAM = [
   { name: "David Aigbovbiosa", role: "Founder", avatar: imgFixer }

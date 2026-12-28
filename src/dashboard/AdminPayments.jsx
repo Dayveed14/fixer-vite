@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../api/client";
 import { listPayments } from "../api/payments.api";
+import IncomePanel from "./IncomePanel";
 import "./AdminPayments.css";
 
 const FILTERS = [
@@ -13,7 +14,7 @@ const FILTERS = [
 ];
 
 const PURPOSES = {
-  booking: "Support call",
+  booking: "Booking",
   shipment: "Pickup fee",
   repair: "Repair + return",
   return: "Return delivery",
@@ -119,13 +120,19 @@ export default function AdminPayments() {
     <div className="pay-page">
       <header className="pay-header">
         <div>
-          <h1>Payments</h1>
-          <p>
-            Every Paystack payment and what it paid for. "Paid, not used" means a customer
-            paid but no booking or repair was created: follow up or refund.
-          </p>
+          <h1>Income and payments</h1>
         </div>
       </header>
+
+      <IncomePanel />
+
+      <div className="pay-header">
+        <h2>Payments</h2>
+        <p>
+          Every Paystack payment and what it paid for. "Paid, not used" means a customer
+          paid but no booking or repair was created: follow up or refund.
+        </p>
+      </div>
 
       <HealthPanel />
 

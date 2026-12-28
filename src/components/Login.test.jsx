@@ -9,8 +9,9 @@ import Login from "./Login";
 // resolves/rejects with without a network layer.
 vi.mock("../api/auth.api", () => ({
   login: vi.fn(),
+  getMe: vi.fn(async () => ({})),
 }));
-import { login } from "../api/auth.api";
+import { getMe, login } from "../api/auth.api";
 
 function renderLogin() {
   render(
@@ -103,6 +104,20 @@ describe("Login", () => {
     expect(alertSpy).toHaveBeenCalledWith("Incorrect password.");
     expect(localStorage.getItem("user")).toBeNull();
 
+    alertSpy.mockRestore();
+  });
+
+  it("explains when the browser blocks the sign-in cookie, instead of looping", async () => {
+    const user = userEvent.setup();
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    localStorage.clear();
+    login.mockResolvedValueOnce({ id: 3, role: "user" });
+    getMe.mockRejectedValueOnce(Object.assign(new Error("Unauthorized"), { status: 401 }));
+    renderLogin();
+    await fillAndSubmit(user);
+    expect(await screen.findByRole("button", { name: /^login$/i })).toBeInTheDocument();
+    expect(alertSpy.mock.calls[0][0]).toMatch(/blocking/);
+    expect(localStorage.getItem("user")).toBeNull();
     alertSpy.mockRestore();
   });
 

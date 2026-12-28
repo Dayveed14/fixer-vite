@@ -9,7 +9,7 @@ const read = (p) => readFileSync(path.join(root, p), "utf8");
 const app = read("src/App.jsx");
 const robots = read("public/robots.txt");
 
-const routePaths = [...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]);
+const routePaths = [...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1]).filter((r) => r !== "*");
 const matchesRoute = (loc) =>
   routePaths.some((r) => new RegExp(`^${r.replace(/:[^/]+/g, "[^/]+")}$`).test(loc));
 

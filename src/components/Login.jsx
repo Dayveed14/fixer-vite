@@ -1,6 +1,6 @@
 import "./css/Login.css";
 import { useState } from "react";
-import { login } from "../api/auth.api";
+import { getMe, login } from "../api/auth.api";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./auth/PasswordReset.css";
 import logo from "./img/logo.png";
@@ -12,6 +12,11 @@ import {
   FaEyeSlash,
   FaArrowLeft,
 } from "react-icons/fa";
+
+const COOKIE_BLOCKED =
+  "Your password is right, but your browser is blocking Fixer's sign-in cookie. " +
+  "On iPhone: open Settings, then Apps, then Safari, turn off “Prevent Cross-Site Tracking” and sign in again. " +
+  "On other devices, allow cookies for fixerng.app or try another browser.";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -41,6 +46,14 @@ const Login = () => {
       setLoading(true);
 
       const user = await login(loginData);
+
+      // Some browsers (Safari's "Prevent Cross-Site Tracking") drop the
+      // session cookie. Say so, instead of sending people round in circles.
+      try {
+        await getMe();
+      } catch (err) {
+        if (err.status === 401) throw new Error(COOKIE_BLOCKED, { cause: err });
+      }
 
       localStorage.setItem("user", JSON.stringify(user));
 

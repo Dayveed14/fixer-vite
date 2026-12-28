@@ -44,7 +44,7 @@ describe("admin dashboard", () => {
   beforeEach(() => {
     localStorage.setItem("user", JSON.stringify({ id: 1, first_name: "Dave", role: "admin" }));
     Object.assign(responses, {
-      "/api/stats/dashboard": { totalUsers: 12, totalTechnicians: 3, openTickets: 4, revenue: 50000, totalDevices: 7, repairsToday: 1, pendingApprovals: 2 },
+      "/api/stats/dashboard": { totalUsers: 12, totalTechnicians: 3, openTickets: 4, revenue: 62000, income: 50000, incomeChangePercent: 25, totalDevices: 7, repairsToday: 1, pendingApprovals: 2 },
       "/api/tickets": [{ id: 9, ticket_code: "#TK1009", customer_name: "Ada", issue: "Screen", status: "Open" }],
       "/api/users/technicians": [{ id: 5, first_name: "Tee", last_name: "Ech" }],
     });
@@ -56,11 +56,11 @@ describe("admin dashboard", () => {
     expect(hrefOf(/12\s*Total Users/)).toBe("/admin/users");
     expect(hrefOf(/3\s*Technicians/)).toBe("/admin/technicians");
     expect(hrefOf(/4\s*Open Tickets/)).toBe("/admintickets");
-    expect(hrefOf(/₦50,000\s*Revenue/)).toBe("/admin/payments");
+    expect(hrefOf(/₦50,000\s*Income this month/)).toBe("/admin/payments");
     expect(hrefOf(/Repairs Delivered Today/)).toBe("/adminshipments");
     expect(hrefOf(/Needs Attention/)).toBe("/admin/bookings");
     expect(hrefOf(/Tee Ech/)).toBe("/admin/technicians/edit/5");
-    expect(hrefOf(/Monthly Revenue/)).toBe("/admin/payments");
+    expect(hrefOf(/25% more than .* Customers paid ₦62,000/)).toBe("/admin/payments");
   });
 
   it("ticket rows and every quick action go somewhere", async () => {

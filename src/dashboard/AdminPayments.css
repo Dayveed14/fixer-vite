@@ -1,5 +1,6 @@
 .pay-page { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
 .pay-header h1 { margin: 0 0 6px; font-size: 1.6rem; color: #1a1d2e; }
+.pay-header h2 { margin: 8px 0 6px; font-size: 1.15rem; color: #1a1d2e; }
 .pay-header p { margin: 0; color: #6b7280; max-width: 70ch; }
 
 .pay-health {

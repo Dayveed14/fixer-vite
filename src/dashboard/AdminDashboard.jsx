@@ -1,3 +1,4 @@
+import { changeLabel, signedNaira, thisMonth } from "../utils/income";
 import {
   FaUsers,
   FaUserTie,
@@ -110,19 +111,15 @@ const AdminDashboard = () => {
       to: "/admintickets",
     },
     {
-      title: "Revenue",
-      value: `₦${Number(statsData.revenue).toLocaleString()}`,
+      title: "Income this month",
+      value: signedNaira(statsData.income),
       icon: <FaMoneyBillWave />,
       color: "#9333EA",
       to: "/admin/payments",
     },
   ];
 
-  const revenueChangeLabel =
-    statsData.revenueChangePercent === null ||
-    statsData.revenueChangePercent === undefined
-      ? "No data for last month"
-      : `${statsData.revenueChangePercent >= 0 ? "+" : ""}${statsData.revenueChangePercent.toFixed(1)}% compared to last month`;
+  const incomeChange = changeLabel(statsData.incomeChangePercent, thisMonth());
 
   return (
     <div className="admin-dashboard">
@@ -318,15 +315,18 @@ const AdminDashboard = () => {
             </button>
           </div>
 
-          {/* Revenue */}
+          {/* Income */}
 
           <Link className="admin-card dash-link-card" to="/admin/payments">
-            <h2>Monthly Revenue</h2>
+            <h2>Income This Month</h2>
 
             <div className="revenue-box">
-              <h1>₦{Number(statsData.revenue).toLocaleString()}</h1>
+              <h1>{signedNaira(statsData.income)}</h1>
 
-              <p>{revenueChangeLabel}</p>
+              <p>
+                {incomeChange ? `${incomeChange}. ` : ""}
+                Customers paid {signedNaira(statsData.revenue)}.
+              </p>
             </div>
           </Link>
         </div>
